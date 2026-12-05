@@ -8,7 +8,8 @@ tags:
 category: Music
 coverTone: teal
 coverLabel: AN INTERVIEW
-image: https://hebbkx1anhila5yf.public.blob.vercel-storage.com/51nCLtXdWzL._UF1000%2C1000_QL80_FMwebp_-U8x4OlJnFX9o3Ug8C3Qgqv3FUCBYmb.webp
+image: /images/slideshow/mobile/interview-with-ed-bland.webp
+landscapeImage: /images/slideshow/desktop/interview-with-ed-bland.webp
 featured: false
 sortOrder: 9
 amazonUrl: https://www.amazon.com/s?k=Interview+with+Ed+Bland+Cheers+for+Hip-Hoppers+James+Gholson

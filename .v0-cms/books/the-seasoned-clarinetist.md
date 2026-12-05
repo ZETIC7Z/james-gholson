@@ -8,7 +8,8 @@ tags:
   - Clarinet
 category: Music
 coverTone: blue
-image: https://hebbkx1anhila5yf.public.blob.vercel-storage.com/91hHJl3Am9L._UF1000%2C1000_QL80_FMwebp_-1JYgMx9Xu0gIuAadz54XMwRXEAfOou.webp
+image: /images/slideshow/mobile/the-seasoned-clarinetist.jpg
+landscapeImage: /images/slideshow/desktop/the-seasoned-clarinetist.jpg
 coverLabel: THE ART OF LISTENING
 featured: true
 sortOrder: 1

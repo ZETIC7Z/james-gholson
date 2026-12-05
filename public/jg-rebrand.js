@@ -3,6 +3,7 @@
   if (!content) return
 
   const { author, books = [], reviews = [], posts = [] } = content
+  const amazonAuthorUrl = 'https://www.amazon.com/stores/James-Gholson-Jr/author/B0047W3QCG?ref=ap_rdr&shoppingPortalEnabled=true'
   let main = document.querySelector('.framer-Xug43')
   if (!main) return
 
@@ -21,18 +22,30 @@
   let headerBookIndex = 0
   let shelfBookOffset = 0
   let swipeStart = null
+  let touchSwipeStart = null
+  let suppressSwipeClick = false
+  let previousMobileBreakpoint = window.matchMedia('(max-width: 767px)').matches
+  let refreshHeaderPreload = () => {}
 
   const coverFor = (index) => publishedBooks[(index + publishedBooks.length) % publishedBooks.length]
   const galleryFor = (index) => authorImages[(index + authorImages.length) % authorImages.length]
+  const slideshowImageFor = (book) => window.matchMedia('(max-width: 767px)').matches
+    ? book.image
+    : book.landscapeImage || book.image
   const setCoverBackground = (element, book) => {
     if (!element || !book) return
-    const nextImage = `url("${book.image.replace(/"/g, '%22')}")`
-    if (element.style.backgroundImage !== nextImage) element.style.backgroundImage = nextImage
+    const image = book.image
+    const nextImage = `url("${image.replace(/"/g, '%22')}")`
+    const changed = element.style.backgroundImage !== nextImage
+    if (changed) element.style.backgroundImage = nextImage
     element.style.backgroundSize = 'contain'
     element.style.backgroundRepeat = 'no-repeat'
     element.style.backgroundPosition = 'center'
     element.dataset.jgBookCover = book.slug
     element.setAttribute('aria-label', `Cover of ${book.title} by ${author.name}`)
+    if (changed && typeof element.animate === 'function') {
+      element.animate([{ opacity: 0.55 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' })
+    }
   }
 
   const updateHeaderSlideshow = () => {
@@ -41,32 +54,79 @@
     if (!image) return
 
     const currentSrc = image.getAttribute('src') || ''
-    const lastAppliedSrc = image.dataset.jgAppliedSrc
-    if (lastAppliedSrc && currentSrc !== lastAppliedSrc) headerBookIndex = (headerBookIndex + 1) % publishedBooks.length
     const book = coverFor(headerBookIndex)
-    if (currentSrc !== book.image) image.setAttribute('src', book.image)
+    const slideshowImage = slideshowImageFor(book)
+    if (currentSrc !== slideshowImage) image.setAttribute('src', slideshowImage)
     image.removeAttribute('srcset')
-      image.alt = `Cover of ${book.title} by ${author.name}`
-      image.style.objectFit = 'contain'
-      image.style.objectPosition = 'center'
-      image.dataset.jgBookCover = book.slug
-    image.dataset.jgAppliedSrc = book.image
+    image.alt = `Cover of ${book.title} by ${author.name}`
+    image.style.width = '100%'
+    image.style.height = '100%'
+    image.style.objectFit = 'cover'
+    image.style.objectPosition = 'center'
+    image.loading = 'eager'
+    image.fetchPriority = 'high'
+    image.decoding = 'async'
+    image.dataset.jgBookCover = book.slug
+    image.dataset.jgAppliedSrc = slideshowImage
 
     if (image.dataset.jgRotationReady) return
     image.dataset.jgRotationReady = 'true'
-    image.style.transition = 'opacity 260ms ease'
-    window.setInterval(() => {
-      headerBookIndex = (headerBookIndex + 1) % publishedBooks.length
-      const nextBook = coverFor(headerBookIndex)
-      image.style.opacity = '0'
-      window.setTimeout(() => {
-        image.alt = `Cover of ${nextBook.title} by ${author.name}`
-        image.dataset.jgBookCover = nextBook.slug
-        image.dataset.jgAppliedSrc = nextBook.image
-        image.setAttribute('src', nextBook.image)
-        requestAnimationFrame(() => { image.style.opacity = '1' })
-      }, 260)
-    }, 4200)
+    image.style.transition = 'opacity 420ms cubic-bezier(0.4, 0, 0.2, 1)'
+    image.style.opacity = '1'
+
+    const preloadBook = (index) => {
+      const book = coverFor(index)
+      const src = slideshowImageFor(book)
+      const preload = new Image()
+      preload.decoding = 'async'
+      preload.src = src
+      return { index, book, src, preload }
+    }
+
+    let preparedSlide = preloadBook((headerBookIndex + 1) % publishedBooks.length)
+    refreshHeaderPreload = () => {
+      preparedSlide = preloadBook((headerBookIndex + 1) % publishedBooks.length)
+    }
+    const slideInterval = 8000
+    const fadeDuration = 420
+    const scheduleNextSlide = (wait = slideInterval) => {
+      window.setTimeout(async () => {
+        const nextSlide = preparedSlide
+        try {
+          await nextSlide.preload.decode()
+        } catch {
+          // Keep the rotation moving when a browser cannot decode a preload.
+        }
+        headerBookIndex = nextSlide.index
+        const nextSrc = slideshowImageFor(nextSlide.book)
+        image.style.opacity = '0'
+        window.setTimeout(() => {
+          image.alt = `Cover of ${nextSlide.book.title} by ${author.name}`
+          image.dataset.jgBookCover = nextSlide.book.slug
+          image.dataset.jgAppliedSrc = nextSrc
+          image.setAttribute('src', nextSrc)
+          requestAnimationFrame(() => { image.style.opacity = '1' })
+          preparedSlide = preloadBook((headerBookIndex + 1) % publishedBooks.length)
+          scheduleNextSlide(slideInterval - fadeDuration)
+        }, fadeDuration)
+      }, wait)
+    }
+    scheduleNextSlide()
+  }
+
+  const browseBySwipe = (deltaX, deltaY, duration = 180) => {
+    const horizontalSwipe = Math.abs(deltaX) >= 36 && Math.abs(deltaX) >= Math.abs(deltaY) * 1.2
+    const verticalSwipe = Math.abs(deltaY) >= 36 && Math.abs(deltaY) > Math.abs(deltaX) * 1.2
+    if (!horizontalSwipe && !verticalSwipe) return false
+    const distance = horizontalSwipe ? deltaX : deltaY
+    const speed = Math.abs(distance) / Math.max(duration, 1)
+    const steps = Math.max(1, Math.min(6, Math.round(speed / 1.5)))
+    const moveForward = distance < 0
+    shelfBookOffset = (shelfBookOffset + (moveForward ? steps : -steps) + publishedBooks.length) % publishedBooks.length
+    suppressSwipeClick = true
+    window.setTimeout(() => { suppressSwipeClick = false }, 0)
+    update()
+    return true
   }
 
   const updateBookshelf = () => {
@@ -75,34 +135,42 @@
     const panels = [...section.querySelectorAll('[style]')].filter((element) =>
       getComputedStyle(element).backgroundImage.includes('url(') && !element.querySelector('img'),
     )
-    const activePanelIndex = panels.reduce((largestIndex, panel, index) => {
-      const current = panel.getBoundingClientRect()
-      const largest = panels[largestIndex]?.getBoundingClientRect()
-      return !largest || current.width * current.height > largest.width * largest.height ? index : largestIndex
-    }, 0)
     panels.forEach((panel, index) => {
       setCoverBackground(panel, coverFor(shelfBookOffset + index))
-      panel.style.backgroundSize = index === activePanelIndex ? 'contain' : 'cover'
+      panel.style.backgroundSize = 'contain'
     })
+
+    const statusHost = section.querySelector('h3')?.parentElement || section
+    let status = section.querySelector('.jg-shelf-status')
+    if (!status) {
+      status = document.createElement('span')
+      status.className = 'jg-shelf-status'
+      status.setAttribute('aria-live', 'polite')
+    }
+    if (status.parentElement !== statusHost) statusHost.append(status)
+    status.textContent = `Book ${shelfBookOffset + 1} of ${publishedBooks.length}`
 
     if (section.dataset.jgSwipeReady) return
     section.dataset.jgSwipeReady = 'true'
     section.tabIndex = 0
-    section.setAttribute('aria-label', `Bookshelf with ${publishedBooks.length} books. Swipe horizontally or use the arrow keys to browse.`)
+    section.setAttribute('aria-label', `Bookshelf with ${publishedBooks.length} books. Swipe vertically or horizontally on touch screens, drag with a mouse, or use the left and right arrow keys.`)
     section.addEventListener('click', (event) => {
+      if (suppressSwipeClick) {
+        event.preventDefault()
+        event.stopPropagation()
+        return
+      }
       if (!(event.target instanceof Element)) return
       const openLink = event.target.closest('a[aria-label^="Open "]')
-      const cover = event.target.closest('[data-jg-book-cover]')
-      if (!openLink && !cover) return
-      const activeCover = cover && cover.parentElement?.getBoundingClientRect().height > 100
-        ? cover
-        : [...section.querySelectorAll('[data-jg-book-cover]')].sort((a, b) => b.getBoundingClientRect().width * b.getBoundingClientRect().height - a.getBoundingClientRect().width * a.getBoundingClientRect().height)[0]
-      if (!openLink && (!cover || cover.parentElement?.getBoundingClientRect().height < 100)) return
-      const book = publishedBooks.find((item) => item.slug === activeCover?.dataset.jgBookCover)
+      const bookLink = openLink || section.querySelector('a[aria-label^="Open "]')
+      const bookRect = bookLink?.getBoundingClientRect()
+      const insideBookCard = Boolean(bookRect && event.clientX >= bookRect.left && event.clientX <= bookRect.right && event.clientY >= bookRect.top && event.clientY <= bookRect.bottom)
+      if (!openLink && (!insideBookCard || event.target.closest('button, a'))) return
+      const book = publishedBooks.find((item) => item.slug === bookLink?.dataset.jgBookSlug)
       if (!book) return
       event.preventDefault()
       event.stopPropagation()
-      openDetailPage(book, 'book')
+      window.location.assign(`/${book.slug}`)
     }, true)
     section.addEventListener('keydown', (event) => {
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
@@ -110,19 +178,30 @@
       shelfBookOffset = (shelfBookOffset + (event.key === 'ArrowRight' ? 1 : -1) + publishedBooks.length) % publishedBooks.length
       update()
     })
-    section.addEventListener('pointerdown', (event) => {
-      if (!(event.target instanceof Element) || !event.target.closest('.framer-pwz27x-container')) return
-      swipeStart = { x: event.clientX, y: event.clientY }
-    })
+    window.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'touch' || !(event.target instanceof Element) || !event.target.closest('.framer-pwz27x-container')) return
+      swipeStart = { x: event.clientX, y: event.clientY, time: performance.now() }
+    }, true)
     window.addEventListener('pointerup', (event) => {
       if (!swipeStart) return
-      const deltaX = event.clientX - swipeStart.x
-      const deltaY = event.clientY - swipeStart.y
+      const start = swipeStart
+      const deltaX = event.clientX - start.x
+      const deltaY = event.clientY - start.y
       swipeStart = null
-      if (Math.abs(deltaX) < 36 || Math.abs(deltaX) < Math.abs(deltaY) * 1.2) return
-      shelfBookOffset = (shelfBookOffset + (deltaX < 0 ? 1 : -1) + publishedBooks.length) % publishedBooks.length
-      update()
-    })
+      browseBySwipe(deltaX, deltaY, performance.now() - start.time)
+    }, true)
+    section.addEventListener('touchstart', (event) => {
+      if (!(event.target instanceof Element) || !event.target.closest('.framer-pwz27x-container')) return
+      const touch = event.touches[0]
+      if (touch) touchSwipeStart = { x: touch.clientX, y: touch.clientY, time: performance.now() }
+    }, { passive: true, capture: true })
+    section.addEventListener('touchend', (event) => {
+      if (!touchSwipeStart) return
+      const touch = event.changedTouches[0]
+      const start = touchSwipeStart
+      touchSwipeStart = null
+      if (touch) browseBySwipe(touch.clientX - start.x, touch.clientY - start.y, performance.now() - start.time)
+    }, { passive: true, capture: true })
   }
 
   const updateAuthorImages = () => {
@@ -153,9 +232,11 @@
         if (image.getAttribute('src') !== item.image) image.setAttribute('src', item.image)
         image.removeAttribute('srcset')
         image.alt = item.alt || `James Gholson, author and clarinetist`
+        image.loading = 'lazy'
+        image.decoding = 'async'
         image.style.width = '250px'
         image.style.height = '333.333px'
-        image.style.objectFit = 'cover'
+        image.style.objectFit = 'contain'
         image.style.objectPosition = 'center'
         image.dataset.jgAuthorImage = 'true'
       })
@@ -219,10 +300,10 @@
     }
     const retailer = document.createElement('a')
     retailer.className = 'jg-detail-retailer'
-    retailer.href = amazonUrl || author.amazonStore || '#'
+    retailer.href = type === 'book' ? amazonAuthorUrl : author.amazonStore || amazonAuthorUrl
     retailer.target = '_blank'
     retailer.rel = 'noreferrer'
-    retailer.textContent = type === 'book' ? 'View this book on Amazon ↗' : 'Browse James Gholson Jr.’s books ↗'
+    retailer.textContent = type === 'book' ? 'Browse James Gholson Jr.’s Amazon books ↗' : 'Browse James Gholson Jr.’s books ↗'
     content.append(retailer)
     page.append(close)
     if (image) page.append(cover)
@@ -257,6 +338,7 @@
       link.href = `#article-${post.slug}`
       link.addEventListener('click', (event) => {
         event.preventDefault()
+        event.stopPropagation()
         openDetailPage(post, 'post')
       }, { once: true })
     })
@@ -339,9 +421,10 @@
     const carouselLink = bookSection?.querySelector('a[aria-label^="Open "]')
     if (carouselLink) {
       carouselLink.setAttribute('aria-label', `Open ${activeBook.title}`)
-      carouselLink.setAttribute('href', activeBook.amazonUrl || author.amazonStore)
-      carouselLink.setAttribute('target', '_blank')
-      carouselLink.setAttribute('rel', 'noreferrer')
+      carouselLink.setAttribute('data-jg-book-slug', activeBook.slug)
+      carouselLink.setAttribute('href', `/${activeBook.slug}`)
+      carouselLink.removeAttribute('target')
+      carouselLink.removeAttribute('rel')
     }
     const carouselDescription = [...(bookSection?.querySelectorAll('p') || [])]
       .find((paragraph) => !/^Buy Books$/i.test(paragraph.textContent?.trim() || ''))
@@ -350,10 +433,29 @@
 
     bookSection?.querySelectorAll('a').forEach((link) => {
       if (/buy books/i.test(link.textContent || '')) {
-        link.href = author.amazonStore || 'https://www.amazon.com/stores/James-Gholson-Jr/author/B0047W3QCG'
+        link.href = amazonAuthorUrl
         link.target = '_blank'
-        link.rel = 'noreferrer'
+        link.rel = 'noopener noreferrer'
       }
+    })
+    main.querySelectorAll('p').forEach((label) => {
+      if (!/^Buy Books$/i.test(label.textContent?.trim() || '')) return
+      const control = label.closest('[data-framer-name="Secondary"]')
+      if (!control || control.dataset.amazonAuthorReady) return
+      control.dataset.amazonAuthorReady = 'true'
+      control.setAttribute('role', 'link')
+      control.setAttribute('tabindex', '0')
+      control.setAttribute('aria-label', 'Browse James Gholson Jr.’s books on Amazon, opens in a new tab')
+      const openAmazon = (event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        window.open(amazonAuthorUrl, '_blank', 'noopener,noreferrer')
+      }
+      control.addEventListener('click', openAmazon)
+      control.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return
+        openAmazon(event)
+      })
     })
 
     const bio = typeof author.bio === 'string'
@@ -362,6 +464,34 @@
     const aboutParagraphs = [...(main.querySelector('#about')?.querySelectorAll('p') || [])]
     if (bio && aboutParagraphs[0] && aboutParagraphs[0].textContent?.trim() !== bio) aboutParagraphs[0].textContent = bio
     aboutParagraphs.slice(1).forEach((paragraph) => paragraph.remove())
+
+    const fieldLabels = new Map([
+      ['Alex', 'First name'],
+      ['Morgan', 'Last name'],
+      ['alex@company.com', 'Email address'],
+      ['Acme Inc.', 'Affiliation (optional)'],
+    ])
+    main.querySelectorAll('input[placeholder], textarea[placeholder]').forEach((field) => {
+      const label = fieldLabels.get(field.getAttribute('placeholder') || '')
+      if (!label) return
+      field.setAttribute('placeholder', label)
+      field.setAttribute('aria-label', label)
+    })
+
+    const footer = document.querySelector('footer')
+    const verifiedEmail = author.email ? `mailto:${author.email}`.toLowerCase() : ''
+    footer?.querySelectorAll('a').forEach((link) => {
+      const href = (link.getAttribute('href') || '').toLowerCase()
+      if ((href.startsWith('mailto:') && href !== verifiedEmail) || href.startsWith('tel:')) link.remove()
+    })
+    if (footer && !footer.querySelector('[data-jg-experience-link]')) {
+      const experienceLink = document.createElement('a')
+      experienceLink.href = '/experience'
+      experienceLink.className = 'jg-experience-link'
+      experienceLink.dataset.jgExperienceLink = 'true'
+      experienceLink.textContent = 'Explore the 3D bookshelf ↗'
+      footer.append(experienceLink)
+    }
 
     main.querySelectorAll('h2, h3, p, a, span').forEach((element) => {
       if (element.children.length === 0 && /Sophia Monroe/i.test(element.textContent || '')) {
@@ -372,7 +502,7 @@
 
   let scheduled = false
   const update = () => {
-    if (scheduled) return
+    if (!main || scheduled) return
     scheduled = true
     requestAnimationFrame(() => {
       scheduled = false
@@ -385,24 +515,36 @@
     })
   }
 
+  window.addEventListener('resize', () => {
+    const isMobile = window.matchMedia('(max-width: 767px)').matches
+    if (isMobile !== previousMobileBreakpoint) {
+      previousMobileBreakpoint = isMobile
+      refreshHeaderPreload()
+    }
+    update()
+  }, { passive: true })
+
   let applyScheduled = false
   let hydrationWaitTimer = null
+  let hydrationComplete = false
   const applyAfterHydration = () => {
     main = document.querySelector('.framer-Xug43')
     if (!main) return
-    const framerNodes = [main, ...main.querySelectorAll('*')]
-      .filter((element) => String(element.className).includes('framer-'))
-    const hydrated = framerNodes.length > 0 && framerNodes.every((element) =>
-      Object.keys(element).some((key) => key.startsWith('__reactFiber$'))
-    )
-    if (!hydrated) {
-      if (hydrationWaitTimer === null) {
-        hydrationWaitTimer = window.setTimeout(() => {
-          hydrationWaitTimer = null
-          applyAfterHydration()
-        }, 100)
+    if (!hydrationComplete) {
+      const framerNodes = [main, ...main.querySelectorAll('*')]
+        .filter((element) => String(element.className).includes('framer-'))
+      hydrationComplete = framerNodes.length > 0 && framerNodes.every((element) =>
+        Object.keys(element).some((key) => key.startsWith('__reactFiber$'))
+      )
+      if (!hydrationComplete) {
+        if (hydrationWaitTimer === null) {
+          hydrationWaitTimer = window.setTimeout(() => {
+            hydrationWaitTimer = null
+            applyAfterHydration()
+          }, 100)
+        }
+        return
       }
-      return
     }
     if (applyScheduled) return
     applyScheduled = true
@@ -415,6 +557,6 @@
   window.__JG_REBRAND_OBSERVER?.disconnect()
   const observer = new MutationObserver(applyAfterHydration)
   window.__JG_REBRAND_OBSERVER = observer
-  observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['src', 'srcset', 'style'] })
+  observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'srcset'] })
   applyAfterHydration()
 })()

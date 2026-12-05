@@ -27,7 +27,7 @@ const safeJson = (value: unknown) =>
 const escapeAttribute = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-export async function GET() {
+export async function GET(request: Request) {
   const [authorEntry, bookEntries, reviewEntries, blogEntries, template] = await Promise.all([
     cms.getEntry('authors', 'james-gholson'),
     cms.getEntries('books'),
@@ -50,19 +50,22 @@ export async function GET() {
     .sort((a, b) => a.data.sortOrder - b.data.sortOrder)
     .map((entry) => ({ slug: entry.slug, ...entry.data, body: entry.body }))
 
-  const description = `Explore ${author.name}'s books, biography, and musical life. Author, retired clarinet professor, and Memphis Symphony principal clarinetist.`
+  const description = `Explore the books and life of ${author.name}, author, retired clarinet professor, and former principal clarinetist of the Memphis Symphony.`
   const title = `${author.name} — Author, Musician & Educator`
+  const origin = new URL(request.url).origin
+  const shareImage = typeof author.portrait === 'string' && /^https:\/\//.test(author.portrait) ? author.portrait : `${origin}/apple-icon.png`
   const content = safeJson({ author, books, reviews, posts })
-  const injectedContent = `<script>window.__JG_CONTENT__=${content}</script><script src="/jg-rebrand.js?v=21" defer></script>`
+  const injectedContent = `<script>window.__JG_CONTENT__=${content}</script><script src="/jg-rebrand.js?v=32" defer></script>`
 
   let html = template
-    .replace(/<head([^>]*)>/i, '<head$1><base href="/"><link rel="stylesheet" href="/jg-rebrand.css">')
+    .replace(/<head([^>]*)>/i, '<head$1><base href="/"><link rel="stylesheet" href="/jg-rebrand.css?v=29">')
     .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeAttribute(title)}</title>`)
     .replace(/<meta\s+name="description"[^>]*>/i, `<meta name="description" content="${escapeAttribute(description)}">`)
     .replace(/<meta\s+property="og:title"[^>]*>/i, `<meta property="og:title" content="${escapeAttribute(title)}">`)
     .replace(/<meta\s+property="og:description"[^>]*>/i, `<meta property="og:description" content="${escapeAttribute(description)}">`)
     .replace(/<meta\s+name="twitter:title"[^>]*>/i, `<meta name="twitter:title" content="${escapeAttribute(title)}">`)
     .replace(/<meta\s+name="twitter:description"[^>]*>/i, `<meta name="twitter:description" content="${escapeAttribute(description)}">`)
+    .replace(/<\/head>/i, `<meta property="og:type" content="website"><meta property="og:site_name" content="${escapeAttribute(author.name)}"><meta property="og:url" content="${escapeAttribute(origin)}"><meta property="og:image" content="${escapeAttribute(shareImage)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${escapeAttribute(shareImage)}"><link rel="canonical" href="${escapeAttribute(origin)}"></head>`)
     .replace(/<script>try\{if\(localStorage\.getItem\("__framer_force_showing_editorbar_since"\)\)[\s\S]*?<\/script>/i, '')
     .replace(/<script\b(?=[^>]*\bsrc=["'][^"']*(?:script-[^/"']+|editorbar|EditButton|bootstrap|\/edit\/init)[^"']*["'])[^>]*>[\s\S]*?<\/script>/gi, '')
     .replace(/<link\b(?=[^>]*href=["'][^"']*(?:editorbar|canvas-sandbox|default-favicon|default-touch-icon)[^"']*["'])[^>]*>/gi, '')

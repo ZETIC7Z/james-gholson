@@ -1,11 +1,12 @@
 'use client'
 
+import Link from 'next/link'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Float } from '@react-three/drei'
 import gsap from 'gsap'
-import { ArrowDown, ArrowUpRight, BookOpen, X } from 'lucide-react'
+import { ArrowDown, ArrowUpRight } from 'lucide-react'
 import { Component, useEffect, useRef, useState } from 'react'
-import type { CSSProperties, MouseEvent, ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import type { Group } from 'three'
 
 type Book = {
@@ -139,7 +140,7 @@ function BookScene() {
 function BookCover({ book, compact = false }: { book: Book; compact?: boolean }) {
   return (
     <div className={`book-cover tone-${book.coverTone} ${compact ? 'book-cover-compact' : ''}`} style={{ '--cover-color': coverColors[book.coverTone] ?? coverColors.blue } as CSSProperties}>
-      {book.image ? <img className={`official-book-cover${book.slug === 'interview-with-ed-bland' ? ' official-book-cover-spread' : ''}`} src={book.image} alt={`Cover of ${book.title} by James Gholson Jr.`} loading="lazy" decoding="async" /> : <>
+      {book.image ? <img className="official-book-cover" src={book.image} alt={`Cover of ${book.title} by James Gholson Jr.`} loading="lazy" decoding="async" /> : <>
         <div className="cover-topline">JAMES GHOLSON, JR.</div>
         <div className="cover-art" aria-hidden="true">
           <span className="cover-orbit cover-orbit-one" />
@@ -158,12 +159,18 @@ function BookCover({ book, compact = false }: { book: Book; compact?: boolean })
 }
 
 export function AuthorExperience({ author, books }: { author: Author; books: Book[] }) {
-  const [selected, setSelected] = useState<Book | null>(null)
   const heroRef = useRef<HTMLElement>(null)
   const cardsRef = useRef<HTMLDivElement>(null)
-  const dialogRef = useRef<HTMLDialogElement>(null)
-  const triggerRef = useRef<HTMLButtonElement>(null)
-
+  const dragRef = useRef({
+    active: false,
+    startX: 0,
+    startScrollLeft: 0,
+    lastX: 0,
+    lastTime: 0,
+    velocity: 0,
+    moved: false,
+  })
+  const suppressClickRef = useRef(false)
   useEffect(() => {
     const ctx = gsap.context(() => {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -178,23 +185,53 @@ export function AuthorExperience({ author, books }: { author: Author; books: Boo
   }, [])
 
   useEffect(() => {
-    const dialog = dialogRef.current
-    if (!selected || !dialog) return
-    dialog.showModal()
-    return () => dialog.close()
-  }, [selected])
+    let momentumFrame = 0
 
-  const openBook = (book: Book, event: MouseEvent<HTMLButtonElement>) => {
-    triggerRef.current = event.currentTarget
-    setSelected(book)
-  }
-  const closeBook = () => {
-    setSelected(null)
-    requestAnimationFrame(() => triggerRef.current?.focus())
-  }
-  const onDialogClick = (event: MouseEvent<HTMLDialogElement>) => {
-    if (event.target === event.currentTarget) closeBook()
-  }
+    const onPointerMove = (event: PointerEvent) => {
+      const drag = dragRef.current
+      const rail = cardsRef.current
+      if (!drag.active || !rail || event.pointerType !== 'mouse') return
+
+      const now = performance.now()
+      const delta = event.clientX - drag.lastX
+      const elapsed = Math.max(now - drag.lastTime, 1)
+      drag.velocity = delta / elapsed
+      drag.lastX = event.clientX
+      drag.lastTime = now
+      drag.moved ||= Math.abs(event.clientX - drag.startX) > 6
+      rail.scrollLeft = drag.startScrollLeft - (event.clientX - drag.startX)
+    }
+
+    const onPointerUp = () => {
+      const drag = dragRef.current
+      const rail = cardsRef.current
+      if (!drag.active) return
+      drag.active = false
+
+      if (drag.moved) {
+        suppressClickRef.current = true
+        window.setTimeout(() => { suppressClickRef.current = false }, 0)
+        let velocity = -drag.velocity * 16
+        const coast = () => {
+          if (!rail || Math.abs(velocity) < 0.25) return
+          rail.scrollLeft += velocity
+          velocity *= 0.94
+          momentumFrame = requestAnimationFrame(coast)
+        }
+        momentumFrame = requestAnimationFrame(coast)
+      }
+    }
+
+    window.addEventListener('pointermove', onPointerMove)
+    window.addEventListener('pointerup', onPointerUp)
+    window.addEventListener('pointercancel', onPointerUp)
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove)
+      window.removeEventListener('pointerup', onPointerUp)
+      window.removeEventListener('pointercancel', onPointerUp)
+      cancelAnimationFrame(momentumFrame)
+    }
+  }, [])
 
   return (
     <main>
@@ -227,14 +264,41 @@ export function AuthorExperience({ author, books }: { author: Author; books: Boo
           <div><p className="eyebrow">THE LIBRARY</p><h2>Books for the <em>curious.</em></h2></div>
           <p className="section-note">Music, memory, and the people history leaves out.<br />Select a title to learn more.</p>
         </div>
-        <div className="book-grid" ref={cardsRef}>
+        <div
+          className="book-grid"
+          ref={cardsRef}
+          aria-label="Book shelf. Swipe or drag horizontally to browse books. Scroll vertically to continue the page."
+          onPointerDown={(event) => {
+            if (event.pointerType !== 'mouse' || event.button !== 0 || !cardsRef.current) return
+            const drag = dragRef.current
+            drag.active = true
+            drag.startX = event.clientX
+            drag.startScrollLeft = cardsRef.current.scrollLeft
+            drag.lastX = event.clientX
+            drag.lastTime = performance.now()
+            drag.velocity = 0
+            drag.moved = false
+            cardsRef.current.style.cursor = 'grabbing'
+          }}
+          onPointerUp={() => {
+            if (cardsRef.current) cardsRef.current.style.cursor = ''
+          }}
+          onPointerCancel={() => {
+            if (cardsRef.current) cardsRef.current.style.cursor = ''
+          }}
+          onClickCapture={(event) => {
+            if (!suppressClickRef.current) return
+            event.preventDefault()
+            event.stopPropagation()
+          }}
+        >
           {books.map((book, index) => (
-            <button className="book-card" key={book.slug} onClick={(event) => openBook(book, event)} aria-label={`View ${book.title}`}>
+            <Link className="book-card" key={book.slug} href={`/${book.slug}`} aria-label={`Read about ${book.title}`}>
               <div className="book-card-cover"><BookCover book={book} /></div>
               <div className="book-meta"><span>{String(index + 1).padStart(2, '0')} / {String(books.length).padStart(2, '0')}</span><ArrowUpRight size={16} /></div>
               <h3>{book.title}</h3>
               <p>{book.category || 'A work by James Gholson Jr.'}</p>
-            </button>
+            </Link>
           ))}
         </div>
       </section>
@@ -261,15 +325,6 @@ export function AuthorExperience({ author, books }: { author: Author; books: Boo
 
       <footer className="site-footer"><a className="wordmark" href="#home">JG<span>.</span></a><p>© {new Date().getFullYear()} James Gholson, Jr.</p><a href={author.amazonStore} target="_blank" rel="noreferrer">Find his books on Amazon <ArrowUpRight size={14} /></a></footer>
 
-      {selected && (
-        <dialog ref={dialogRef} className="book-dialog" onCancel={(event) => { event.preventDefault(); closeBook() }} onClick={onDialogClick} aria-labelledby="book-dialog-title">
-          <div className="dialog-panel">
-            <button className="dialog-close" onClick={closeBook} aria-label="Close book details"><X size={18} /></button>
-            <div className="dialog-cover"><BookCover book={selected} /></div>
-            <div className="dialog-copy"><p className="eyebrow">{selected.category || 'A BOOK BY JAMES GHOLSON, JR.'}</p><h2 id="book-dialog-title">{selected.title}</h2>{selected.subtitle && <p className="dialog-subtitle">{selected.subtitle}</p>}<p className="dialog-description">{selected.description || 'A published title by James Gholson Jr. Find current formats and availability on Amazon.'}</p><a className="button button-dark" href={selected.amazonUrl || author.amazonStore} target="_blank" rel="noreferrer">Find on Amazon <ArrowUpRight size={16} /></a><span className="dialog-note"><BookOpen size={14} /> Formats and availability may vary by retailer.</span></div>
-          </div>
-        </dialog>
-      )}
     </main>
   )
 }

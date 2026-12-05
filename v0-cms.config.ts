@@ -51,6 +51,7 @@ export default defineConfig({
       label: 'Books',
       schema: defaultSchema.extend({
         subtitle: z.string().optional(),
+        landscapeImage: fields.image().optional(),
         amazonUrl: fields.url().optional(),
         category: z.string().optional(),
         coverTone: z.enum(['blue', 'ochre', 'green', 'red', 'slate', 'plum', 'teal']).default('blue'),

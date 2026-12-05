@@ -8,9 +8,10 @@ tags:
   - American history
 category: Historical fiction
 coverTone: ochre
-image: https://hebbkx1anhila5yf.public.blob.vercel-storage.com/611dT7NlfHL._AC_UF1000%2C1000_QL80_FMwebp_-MNeq6TBYhFJoEmqdIl6LQXCVM1kt5Y.webp
+image: /images/slideshow/mobile/feets.jpg
+landscapeImage: /images/slideshow/desktop/feets.jpg
 coverLabel: MEMPHIS · 1864
 featured: true
 sortOrder: 2
-amazonUrl: https://www.amazon.com/s?k=Feets+James+Gholson+Jr
+amazonUrl: https://www.amazon.com/Feets-James-Gholson-Jr/dp/1432741268?ref_=ast_author_dp_aw&th=1&psc=1&dib=eyJ2IjoiMSJ9.-6WbGyQlwwY8SqphWsIhewzK9OCm0uFKux2PchiETYtW6Y1cAPe5OVQwescW3mhAge0RJK0Ta5AaNhJ0TkGRY23Y3PhXUxQ-4m5-PoraMkrWezX3gFFXz1JO-TCsfSKC.wuZoABV9wD0yNFFqsLVDEsD3Uw6gGqK1SKWcF65fom4&dib_tag=AUTHOR
 ---

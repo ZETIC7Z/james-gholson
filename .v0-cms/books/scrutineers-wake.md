@@ -7,8 +7,9 @@ tags:
 category: Fiction
 coverTone: green
 coverLabel: DISCOVERY IN D.C.
-image: https://hebbkx1anhila5yf.public.blob.vercel-storage.com/71a0OoE0bfL._AC_UF1000%2C1000_QL80_FMwebp_-s6QetbH6q2cAUOJAd14LgJEPbBw5gt.webp
+image: /images/slideshow/mobile/scrutineers-wake.jpg
+landscapeImage: /images/slideshow/desktop/scrutineers-wake.jpg
 featured: false
 sortOrder: 10
-amazonUrl: https://www.amazon.com/s?k=Scrutineer's+Wake+Discovery+in+D.C.+James+Gholson
+amazonUrl: https://www.amazon.com/dp/1478728612
 ---

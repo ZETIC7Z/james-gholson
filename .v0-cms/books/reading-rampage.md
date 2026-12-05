@@ -6,7 +6,8 @@ tags:
   - Books
 category: Books
 coverTone: plum
-image: https://hebbkx1anhila5yf.public.blob.vercel-storage.com/51AfEL3jGSL._UF1000%2C1000_QL80_FMwebp_-C82vgqwMABZHKm3kweJccqd4MlLmzZ.webp
+image: /images/slideshow/mobile/reading-rampage.jpg
+landscapeImage: /images/slideshow/desktop/reading-rampage.jpg
 coverLabel: READING RAMPAGE
 featured: false
 sortOrder: 5

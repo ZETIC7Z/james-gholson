@@ -11,17 +11,17 @@ bio: >-
   apprentice blacksmith Roche through Civil War-era Memphis, Fort Pillow, and
   the Second Battle of Nashville.
 amazonStore: https://www.amazon.com/stores/James-Gholson-Jr/author/B0047W3QCG
-portrait: https://hebbkx1anhila5yf.public.blob.vercel-storage.com/1796471067929-1sPzwfuTdV8sxOI0WW1swyX77HDYfu.jpg
+portrait: /images/author/james-gholson.jpg
 website: http://www.unitus.org
 location: Memphis, Tennessee
 gallery:
-  - image: https://hebbkx1anhila5yf.public.blob.vercel-storage.com/1796471067929-1sPzwfuTdV8sxOI0WW1swyX77HDYfu.jpg
+  - image: /images/author/james-gholson.jpg
     alt: James Gholson in a navy jacket holding his clarinet
     caption: Author and clarinetist
-  - image: https://hebbkx1anhila5yf.public.blob.vercel-storage.com/1796475699721-hzwSmtabGmOpNnlYFXtC9I51hu6nv3.jpg
+  - image: /images/gallery/james-gholson-with-clarinet.jpg
     alt: James Gholson sharing a joyful moment with his clarinet
     caption: A moment with the music
-  - image: https://hebbkx1anhila5yf.public.blob.vercel-storage.com/1796475749672-wg7zHJnLcBEswWhmEizHEBxomWVTIp.jpg
+  - image: /images/gallery/james-gholson-on-stage.jpg
     alt: James Gholson in formal concert attire with his clarinet
     caption: On stage
 ---

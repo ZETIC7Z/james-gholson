@@ -7,8 +7,9 @@ tags:
 category: Fiction
 coverTone: plum
 coverLabel: THE APOSTLE'S POUCH
-image: https://hebbkx1anhila5yf.public.blob.vercel-storage.com/61J6tSncnTL._AC_UF1000%2C1000_QL80_FMwebp_-rtFtwpQWBQWy4r8OkHL6JnCNRk6EpG.webp
+image: /images/slideshow/mobile/the-apostles-pouch.jpg
+landscapeImage: /images/slideshow/desktop/the-apostles-pouch.jpg
 featured: false
 sortOrder: 11
-amazonUrl: https://www.amazon.com/s?k=The+Apostle's+Pouch+James+Gholson+Jr
+amazonUrl: https://www.amazon.com/dp/1645363090
 ---
