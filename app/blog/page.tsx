@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { cms } from '@/lib/cms'
 import { CurrentYear } from '@/components/current-year'
+import { FramerSiteHeader } from '@/components/framer-site-header'
 
 export const metadata: Metadata = {
   title: 'Stories from the Library — James Gholson Jr.',
@@ -27,23 +28,17 @@ export default async function BlogPage() {
 
   return (
     <main className="editorial-page">
-      <header className="editorial-header">
-        <Link className="editorial-wordmark" href="/" aria-label="James Gholson Jr. home">JG<span>.</span></Link>
-        <nav aria-label="Main navigation">
-          <Link href="/">Home</Link>
-          <Link href="/#about">About</Link>
-          <Link href="/books">Books</Link>
-          <Link aria-current="page" href="/blog">Blog</Link>
-          <Link href="/#faq">Faq</Link>
-          <Link href="/#contact">Contact</Link>
-        </nav>
-      </header>
+      <FramerSiteHeader current="blog" />
 
       <section className="editorial-intro" aria-labelledby="blog-title">
         <p className="editorial-kicker">James Gholson Jr. · Author notes</p>
         <h1 id="blog-title" className="font-serif">Stories from the library</h1>
         <p>Behind the books: American history, the craft of music, and the people whose stories deserve to be remembered.</p>
       </section>
+
+      <figure className="blog-feature">
+        <img src={featureImage} alt={featureAlt} />
+      </figure>
 
       <section className="blog-index" aria-labelledby="posts-title">
         <div className="blog-index-heading">
@@ -62,7 +57,6 @@ export default async function BlogPage() {
       </section>
 
       <section className="blog-letter" aria-labelledby="blog-letter-title">
-        <img src={featureImage} alt={featureAlt} loading="lazy" />
         <div>
           <p className="editorial-kicker">From the author</p>
           <h2 id="blog-letter-title" className="font-serif">A library shaped by history and sound.</h2>

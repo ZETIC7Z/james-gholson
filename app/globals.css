@@ -291,6 +291,23 @@ html:has(.editorial-page), body:has(.editorial-page) { background: #171312; colo
 .editorial-wordmark span { color: var(--detail-accent); }
 .editorial-header nav { display: flex; align-items: center; gap: clamp(12px, 2.6vw, 34px); }
 .editorial-header nav a { min-height: 44px; display: inline-flex; align-items: center; color: var(--detail-ink); font-size: 14px; }
+.framer-site-header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: center; gap: 24px; min-height: 78px; padding: 12px 7vw; background: color-mix(in srgb, var(--detail-bg) 94%, transparent); backdrop-filter: blur(14px); }
+.framer-site-header nav { display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 999px; background: var(--detail-panel); }
+.framer-site-header nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 clamp(12px, 2.4vw, 22px); border-radius: 999px; color: var(--detail-ink); font-size: 15px; text-decoration: none; transition: background-color .2s ease, color .2s ease; }
+.framer-site-header nav a:hover, .framer-site-header nav a:focus-visible { color: var(--detail-accent); outline-color: var(--detail-accent); }
+.framer-site-header nav a[aria-current="page"] { background: var(--detail-accent); color: var(--detail-bg); }
+.framer-site-header .editorial-wordmark { color: var(--detail-ink); }
+@media (max-width: 640px) {
+  .framer-site-header { padding: 12px 14px; gap: 10px; }
+  .framer-site-header nav { gap: 0; padding: 4px; }
+  .framer-site-header nav a { min-height: 40px; padding: 0 8px; font-size: 13px; }
+}
+.blog-feature { margin: 56px 7vw 0; }
+.blog-feature img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 24px; }
+@media (max-width: 640px) {
+  .blog-feature { margin: 36px 18px 0; }
+  .blog-feature img { border-radius: 18px; }
+}
 .editorial-header nav a:hover, .editorial-header nav a:focus-visible, .editorial-footer a:hover, .editorial-footer a:focus-visible { color: var(--detail-accent); outline-color: var(--detail-accent); }
 .editorial-intro { padding: clamp(90px, 14vw, 190px) 7vw 72px; }
 .editorial-kicker { margin: 0 0 18px; color: var(--detail-accent); font: 12px/1.5 var(--font-geist-mono), monospace; letter-spacing: .12em; text-transform: uppercase; }

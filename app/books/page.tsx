@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { cms } from '@/lib/cms'
 import { CurrentYear } from '@/components/current-year'
+import { FramerSiteHeader } from '@/components/framer-site-header'
 
 export const metadata: Metadata = {
   title: 'Books — James Gholson Jr.',
@@ -20,17 +21,7 @@ export default async function BooksPage() {
 
   return (
     <main className="editorial-page">
-      <header className="editorial-header">
-        <Link className="editorial-wordmark" href="/" aria-label="James Gholson Jr. home">JG<span>.</span></Link>
-        <nav aria-label="Main navigation">
-          <Link href="/">Home</Link>
-          <Link href="/#about">About</Link>
-          <Link aria-current="page" href="/books">Books</Link>
-          <Link href="/blog">Blog</Link>
-          <Link href="/#faq">Faq</Link>
-          <Link href="/#contact">Contact</Link>
-        </nav>
-      </header>
+      <FramerSiteHeader current="books" />
 
       <section className="editorial-intro" aria-labelledby="books-title">
         <p className="editorial-kicker">The library · {books.length} titles</p>

@@ -30,9 +30,8 @@
 
   const coverFor = (index) => publishedBooks[(index + publishedBooks.length) % publishedBooks.length]
   const galleryFor = (index) => authorImages[(index + authorImages.length) % authorImages.length]
-  const slideshowImageFor = (book) => window.matchMedia('(max-width: 767px)').matches
-    ? book.image
-    : book.landscapeImage || book.image
+  const heroSlides = ['/images/hero/hero-2.jpg', '/images/hero/hero-3.png']
+  const heroSlideFor = (index) => heroSlides[index % heroSlides.length]
   const setCoverBackground = (element, book) => {
     if (!element || !book) return
     const image = book.image
@@ -55,7 +54,7 @@
     if (!switcher || !image) return
 
     const book = coverFor(headerBookIndex)
-    const slideshowImage = slideshowImageFor(book)
+    const slideshowImage = heroSlideFor(headerBookIndex)
     const slideshowBackground = `url("${slideshowImage.replace(/"/g, '%22')}")`
     switcher.classList.add('jg-controlled-switcher')
     if (switcher.style.getPropertyValue('--jg-slide-image') !== slideshowBackground) {
@@ -82,7 +81,7 @@
       const activeSwitcher = getCurrentSwitcher()
       if (!activeSwitcher) return false
       const activeImage = activeSwitcher.querySelector('img')
-      const src = slideshowImageFor(nextSlide.book)
+      const src = heroSlideFor(nextSlide.index)
       const background = `url("${src.replace(/"/g, '%22')}")`
       activeSwitcher.style.setProperty('--jg-slide-image', background)
       if (activeImage) {
@@ -96,7 +95,7 @@
     }
     const preloadBook = (index) => {
       const book = coverFor(index)
-      const src = slideshowImageFor(book)
+      const src = heroSlideFor(index)
       const preload = new Image()
       preload.decoding = 'async'
       preload.src = src
@@ -457,7 +456,7 @@
       if (/^questions$/i.test(label)) link.textContent = 'Faq'
       if (/^home$/i.test(label)) link.href = '#main'
       if (/^about$/i.test(label)) link.href = '/#about'
-      if (/^books$/i.test(label)) link.href = '/books'
+      if (/^books$/i.test(label)) link.href = '/#books'
       if (/^blog$/i.test(label)) link.href = '/blog'
       if (/^faq$/i.test(label) || /^questions$/i.test(label)) link.href = '/#faq'
       if (/^contact$/i.test(label)) link.href = '/#contact'
@@ -481,26 +480,7 @@
       control.addEventListener('keydown', navigateToBooks)
     })
 
-    const hero = main.querySelector('h1')
-    if (hero && hero.textContent?.replace(/\s+/g, ' ').trim() !== 'Stories shaped by history & sound.') {
-      hero.innerHTML = 'Stories shaped by <span>history &amp; sound.</span>'
-    }
-
     const bookSection = main.querySelector('#books')
-    const paragraphs = [...document.querySelectorAll('p')]
-    paragraphs.forEach((paragraph) => {
-      const text = (paragraph.textContent || '').replace(/\\s+/g, ' ').trim()
-      if (/^Raed My Books$/i.test(text)) paragraph.textContent = `Read ${author.name}'s Books`
-      if (/^Read Books$/i.test(text)) paragraph.textContent = 'Explore the Books'
-      if (/Journey through|Every story is crafted/i.test(text)) {
-        paragraph.textContent = 'Discover books shaped by American history and a lifetime in music—from Civil War-era Memphis to the clarinet and the concert stage.'
-      }
-      if (/^Crafted with rich imagination to transport every reader into an epic fantasy adventure\.?$/i.test(text)) {
-        paragraph.textContent = 'From Civil War-era Memphis to the concert stage, these books explore history, identity, music, and the people whose stories deserve to be remembered.'
-      }
-    })
-    const contactHeading = [...document.querySelectorAll('h4')].find((element) => /Join the author on an unforgettable journey through a world of magic/i.test(element.textContent || ''))
-    if (contactHeading) contactHeading.textContent = 'Stories shaped by history, music, and memory.'
     const panels = [...(bookSection?.querySelectorAll('[data-jg-book-cover]') || [])]
     const activePanel = panels.sort((a, b) => {
       const rectA = a.getBoundingClientRect()
@@ -656,29 +636,6 @@
       applyScheduled = false
       update()
     })
-  }
-
-  const fullPageRoutes = [
-    { match: /^(?:\.\/|\/)?blog(?:\.html)?$/i, to: () => '/blog' },
-    { match: /^\/blog\/[^/?#]+$/i, to: (href) => href },
-    { match: /^(?:\.\/|\/)?books(?:\.html)?$/i, to: () => '/books' },
-  ]
-
-  const navigateToFullPageRoute = (event) => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-    const link = event.target instanceof Element ? event.target.closest('a[href]') : null
-    if (!link || (link.target && link.target !== '_self')) return
-    const href = link.getAttribute('href') || ''
-    const route = fullPageRoutes.find(({ match }) => match.test(href))
-    if (!route) return
-    event.preventDefault()
-    event.stopImmediatePropagation()
-    window.location.assign(route.to(href))
-  }
-
-  if (!window.__JG_ROUTE_GUARD) {
-    window.__JG_ROUTE_GUARD = true
-    window.addEventListener('click', navigateToFullPageRoute, true)
   }
 
   window.__JG_REBRAND_OBSERVER?.disconnect()

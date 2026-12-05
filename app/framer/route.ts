@@ -27,6 +27,13 @@ const safeJson = (value: unknown) =>
 const escapeAttribute = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
+const nextRouteLinks: Array<[string, string]> = [
+  ['href="./blog.html"', 'href="/blog"'],
+  ['href="./index.html#books"', 'href="/#books"'],
+]
+
+const fullPageLinkGuard = `<script>window.addEventListener('click',function(event){if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;var link=event.target instanceof Element?event.target.closest('a[href]'):null;if(!link||(link.target&&link.target!=='_self'))return;var url=new URL(link.getAttribute('href')||'',window.location.href);if(url.origin!==window.location.origin)return;var page=url.pathname.replace(/\\.html$/,'');var isBooks=page==='/books';if(!isBooks&&page!=='/blog'&&page.indexOf('/blog/')!==0)return;event.preventDefault();event.stopImmediatePropagation();window.location.assign(isBooks?'/books':page+url.search)},true)</script>`
+
 export async function GET(request: Request) {
   const [authorEntry, bookEntries, reviewEntries, blogEntries, template] = await Promise.all([
     cms.getEntry('authors', 'james-gholson'),
@@ -56,10 +63,10 @@ export async function GET(request: Request) {
   const authorPortrait = author.portrait || '/images/author/james-gholson.jpg'
   const shareImage = typeof authorPortrait === 'string' && /^https:\/\//.test(authorPortrait) ? authorPortrait : `${origin}${authorPortrait}`
   const content = safeJson({ author, books, reviews, posts })
-  const injectedContent = `<script>window.__JG_CONTENT__=${content}</script><script src="/jg-rebrand.js?v=53" defer></script>`
+  const injectedContent = `<script>window.__JG_CONTENT__=${content}</script><script src="/jg-rebrand.js?v=54" defer></script>`
 
   let html = template
-    .replace(/<head([^>]*)>/i, '<head$1><base href="/"><link rel="stylesheet" href="/jg-rebrand.css?v=37">')
+    .replace(/<head([^>]*)>/i, `<head$1><base href="/"><link rel="stylesheet" href="/jg-rebrand.css?v=37">${fullPageLinkGuard}`)
     .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeAttribute(title)}</title>`)
     .replace(/<meta\s+name="description"[^>]*>/i, `<meta name="description" content="${escapeAttribute(description)}">`)
     .replace(/<meta\s+property="og:title"[^>]*>/i, `<meta property="og:title" content="${escapeAttribute(title)}">`)
@@ -80,6 +87,8 @@ export async function GET(request: Request) {
     })
     .replace(/<\/head>/i, '<link rel="icon" href="/icon.svg"></head>')
     .replace(/<\/body>/i, `${injectedContent}</body>`)
+
+  for (const [from, to] of nextRouteLinks) html = html.replaceAll(from, to)
 
   return new Response(html, {
     headers: {

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { Content } from 'v0-cms/react'
 import { cms } from '@/lib/cms'
 import { CurrentYear } from '@/components/current-year'
+import { FramerSiteHeader } from '@/components/framer-site-header'
 
 type ArticlePageProps = { params: Promise<{ slug: string }> }
 
@@ -55,17 +56,7 @@ export default async function BlogArticlePage({ params }: ArticlePageProps) {
 
   return (
     <main className="editorial-page">
-      <header className="editorial-header">
-        <Link className="editorial-wordmark" href="/" aria-label="James Gholson Jr. home">JG<span>.</span></Link>
-        <nav aria-label="Main navigation">
-          <Link href="/">Home</Link>
-          <Link href="/#about">About</Link>
-          <Link href="/books">Books</Link>
-          <Link aria-current="page" href="/blog">Blog</Link>
-          <Link href="/#faq">Faq</Link>
-          <Link href="/#contact">Contact</Link>
-        </nav>
-      </header>
+      <FramerSiteHeader current="blog" />
 
       <article className="blog-article">
         <Link className="blog-back-link" href="/blog">← All stories</Link>
