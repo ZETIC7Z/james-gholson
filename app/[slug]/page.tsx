@@ -14,7 +14,15 @@ type BookPageProps = {
   params: Promise<{ slug: string }>
 }
 
-export const dynamic = 'force-dynamic'
+export const dynamicParams = false
+
+export async function generateStaticParams() {
+  const entries = await cms.getEntries('books')
+
+  return entries
+    .filter((entry) => entry.data.status === 'published' && Boolean(entry.data.image))
+    .map((entry) => ({ slug: entry.slug }))
+}
 
 export const viewport: Viewport = {
   themeColor: '#171312',
