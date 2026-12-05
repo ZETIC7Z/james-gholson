@@ -19,7 +19,10 @@ The main landing page also retains the original Framer-exported page structure a
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Main author site: responsive hero slideshow, biography, bookshelf, ratings, gallery, blog, FAQ, and contact sections. |
+| `/` | Main author site: responsive hero slideshow, biography, bookshelf, ratings, gallery, story list, FAQs, and contact sections. |
+| `/books` | CMS-backed index of published books, linking to each title's detail page. |
+| `/blog` | CMS-backed archive of dated author posts, with month-and-year labels. |
+| `/blog/<post-slug>` | Article page for each published post, with its publication date, feature image, and related-story links. |
 | `/<book-slug>` | Dynamic detail page for each published book, including responsive cover art, synopsis, Amazon link, and next/previous-book navigation. |
 | `/experience` | Optional interactive 3D bookshelf experience. |
 | `/framer` | Server route that serves the original Framer page template and injects current CMS content and the author-site behavior. The root route rewrites here. |
@@ -53,6 +56,11 @@ Each folder contains one image for each published title:
 
 The corresponding CMS records are in `.v0-cms/books/<slug>.md`. The `landscapeImage` field points to the desktop image; `image` points to the mobile/portrait cover and is also used on the book detail page. If a title or its image path changes, update both fields in that record. The homepage slideshow and 3D bookshelf use the same book records, so adding or removing a published title in the CMS updates those experiences as well. The header slideshow rotates every 8 seconds; its timing is in `public/jg-rebrand.js` and does not need to change when you replace an image. The Interview with Ed Bland uses the supplied portrait artwork for mobile and the supplied landscape artwork for desktop.
 
+### Blog artwork
+
+- **Feets editorial feature image:** `public/images/blog/feets-memphis-forge.png`
+- Blog post metadata and Markdown bodies live in `.v0-cms/blog/`; use ISO dates such as `2026-12-06` so the archive can display month and year consistently.
+
 ### Author portrait and gallery
 
 - **Author portrait:** `public/images/author/james-gholson.jpg`
@@ -71,7 +79,7 @@ Content is stored as Markdown with YAML frontmatter in `.v0-cms/`:
 - `.v0-cms/authors/` — author bio, portrait, gallery, links, and contact details
 - `.v0-cms/books/` — book titles, summaries, status, order, covers, and retailer links
 - `.v0-cms/reviews/` — reader ratings and review links
-- `.v0-cms/blog/` — author posts and notes
+- `.v0-cms/blog/` — dated author posts and notes, including article bodies and feature images
 
 The content model and field validation are defined in `v0-cms.config.ts`. Use the v0 CMS dashboard to edit content rather than changing the page templates. In this workspace the dashboard is available on its own preview tab. For a local checkout, run `npx v0-cms start` from the project root (the dashboard's default port is 3030).
 

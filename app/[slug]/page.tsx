@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { Metadata, Viewport } from 'next'
 import { notFound } from 'next/navigation'
 import { cms } from '@/lib/cms'
+import { CurrentYear } from '@/components/current-year'
 
 const authorFallback = {
   name: 'James Gholson Jr.',
@@ -80,8 +81,8 @@ export default async function BookDetailPage({ params }: BookPageProps) {
         <nav aria-label="Main navigation" className="book-detail-nav">
           <Link href="/">Home</Link>
           <Link href="/#about">About</Link>
-          <Link aria-current="page" className="book-detail-nav-active" href="/#books">Books</Link>
-          <Link href="/#blog">Blog</Link>
+          <Link aria-current="page" className="book-detail-nav-active" href="/books">Books</Link>
+          <Link href="/blog">Blog</Link>
           <Link href="/#faq">Faq</Link>
           <Link href="/#contact">Contact</Link>
         </nav>
@@ -129,8 +130,8 @@ export default async function BookDetailPage({ params }: BookPageProps) {
         <div className="book-detail-footer-pages">
           <h2>Pages</h2>
           <Link href="/#about">About</Link>
-          <Link href="/#blog">Blog</Link>
-          <Link href="/#books">Bookshelf</Link>
+          <Link href="/blog">Blog</Link>
+          <Link href="/books">Bookshelf</Link>
           <Link href="/#contact">Contact</Link>
         </div>
         <div className="book-detail-footer-contact">
@@ -139,7 +140,7 @@ export default async function BookDetailPage({ params }: BookPageProps) {
           {author.website && <a href={author.website} target="_blank" rel="noopener noreferrer">Author website ↗</a>}
           <a href={author.amazonStore || authorFallback.amazonStore} target="_blank" rel="noopener noreferrer">All books on Amazon ↗</a>
         </div>
-        <p className="book-detail-copyright">© {new Date().getFullYear()} {author.name}</p>
+        <p className="book-detail-copyright">© <CurrentYear />{' '}{author.name}</p>
       </footer>
     </main>
   )

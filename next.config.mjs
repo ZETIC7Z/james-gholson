@@ -2,6 +2,9 @@ const nextConfig = {
   outputFileTracingIncludes: {
     '/framer': ['./.v0-cms/**/*.md', './public/framer/index.html'],
     '/[slug]': ['./.v0-cms/**/*.md'],
+    '/blog': ['./.v0-cms/**/*.md'],
+    '/blog/[slug]': ['./.v0-cms/**/*.md'],
+    '/books': ['./.v0-cms/**/*.md'],
   },
   async rewrites() {
     return [{ source: '/', destination: '/framer' }]

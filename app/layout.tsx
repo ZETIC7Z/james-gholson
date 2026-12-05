@@ -7,6 +7,7 @@ const geist = Geist({ subsets: ['latin'], variable: '--font-geist' })
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://james-gholson.vercel.app'),
   title: 'James Gholson, Jr. — Author, Musician & Educator',
   description: 'Discover the books, biography, and musical life of James Gholson, DMA — author, retired Memphis Symphony principal clarinetist, and educator.',
   openGraph: {

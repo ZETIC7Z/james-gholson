@@ -43,6 +43,7 @@ export default defineConfig({
     blog: defineCollection({
       label: 'Blog',
       schema: defaultSchema.extend({
+        imageAlt: z.string().optional(),
         category: z.string().default('AUTHOR NOTES'),
         sortOrder: z.number().default(0),
       }),

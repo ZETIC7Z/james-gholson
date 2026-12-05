@@ -363,29 +363,54 @@
   }
 
   const updateBlog = () => {
-    const heading = [...main.querySelectorAll('h1, h2, h3')].find((element) => /Posts From My Blog/i.test(element.textContent || ''))
-    if (!heading || !posts.length) return
-    let section = heading
-    while (section.parentElement && section.parentElement !== main) section = section.parentElement
-    const candidates = [...section.querySelectorAll('a')].filter((link) => /Frostveil|Chronicler|Forgotten Kingdoms/i.test(link.textContent || ''))
-    const post = posts[0]
-    candidates.forEach((link, index) => {
-      if (index > 0) {
-        link.closest('[data-jg-post-card]')?.remove() || link.remove()
-        return
-      }
-      const labels = [...link.querySelectorAll('p, span')]
-      if (labels[0]) labels[0].textContent = post.category || 'FROM THE LIBRARY'
-      if (labels[1]) labels[1].textContent = post.title
-      link.setAttribute('aria-label', `Read ${post.title}`)
-      link.href = `#article-${post.slug}`
-      link.addEventListener('click', (event) => {
-        event.preventDefault()
-        event.stopPropagation()
-        openDetailPage(post, 'post')
-      }, { once: true })
-    })
+    if (!posts.length) return
+
+    let homeBlog = main.querySelector('.jg-home-blog')
+    if (!homeBlog) {
+      const heading = [...main.querySelectorAll('h1, h2, h3')].find((element) => /Stories from the library|Posts From My Blog/i.test(element.textContent || ''))
+      const firstArticleLink = [...main.querySelectorAll('a')].find((link) => /\/blog\//.test(link.getAttribute('href') || ''))
+      const originalSection = heading?.parentElement?.parentElement?.parentElement || firstArticleLink?.closest('.framer-773jhg')
+      if (!originalSection) return
+      homeBlog = document.createElement('section')
+      homeBlog.className = 'jg-home-blog'
+      homeBlog.id = 'blog'
+      homeBlog.setAttribute('aria-labelledby', 'jg-home-blog-title')
+      originalSection.replaceWith(homeBlog)
+    }
+
+    const sortedPosts = [...posts].sort((a, b) => (b.date || '').localeCompare(a.date || '') || a.sortOrder - b.sortOrder)
+    const contentHash = sortedPosts.map((post) => `${post.slug}:${post.date || ''}:${post.title}`).join('|')
+    if (homeBlog.dataset.jgContentHash === contentHash) return
+    const heading = document.createElement('h2')
+    heading.id = 'jg-home-blog-title'
+    heading.className = 'font-serif'
     heading.textContent = 'Stories from the library'
+    const list = document.createElement('div')
+    list.className = 'blog-post-list'
+    sortedPosts.forEach((post) => {
+      const link = document.createElement('a')
+      link.className = 'blog-post-row'
+      link.href = `/blog/${post.slug}`
+      link.setAttribute('aria-label', `Read ${post.title}`)
+      const time = document.createElement('time')
+      if (post.date) {
+        time.dateTime = post.date
+        const date = new Date(`${post.date}T12:00:00`)
+        time.textContent = Number.isNaN(date.getTime()) ? 'From the library' : new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric' }).format(date)
+      } else {
+        time.textContent = 'From the library'
+      }
+      const title = document.createElement('span')
+      title.textContent = post.title
+      const arrow = document.createElement('span')
+      arrow.className = 'blog-post-arrow'
+      arrow.setAttribute('aria-hidden', 'true')
+      arrow.textContent = '↗'
+      link.append(time, title, arrow)
+      list.append(link)
+    })
+    homeBlog.replaceChildren(heading, list)
+    homeBlog.dataset.jgContentHash = contentHash
   }
 
   const updateReviews = () => {
@@ -431,10 +456,29 @@
       if (/^gallery$/i.test(label)) link.remove()
       if (/^questions$/i.test(label)) link.textContent = 'Faq'
       if (/^home$/i.test(label)) link.href = '#main'
-      if (/^about$/i.test(label)) link.href = '#about'
-      if (/^books$/i.test(label)) link.href = '#books'
-      if (/^faq$/i.test(label) || /^questions$/i.test(label)) link.href = '#faq'
-      if (/^contact$/i.test(label)) link.href = '#contact'
+      if (/^about$/i.test(label)) link.href = '/#about'
+      if (/^books$/i.test(label)) link.href = '/books'
+      if (/^blog$/i.test(label)) link.href = '/blog'
+      if (/^faq$/i.test(label) || /^questions$/i.test(label)) link.href = '/#faq'
+      if (/^contact$/i.test(label)) link.href = '/#contact'
+    })
+
+    const exploreLinks = [...main.querySelectorAll('p')].filter((paragraph) => /^Explore the Books$/i.test(paragraph.textContent?.trim() || ''))
+    exploreLinks.forEach((paragraph) => {
+      const control = paragraph.closest('[data-framer-name="Primary"]')
+      if (!control || control.dataset.jgBooksLink) return
+      control.dataset.jgBooksLink = 'true'
+      control.setAttribute('role', 'link')
+      control.setAttribute('tabindex', '0')
+      control.setAttribute('aria-label', 'Explore all books')
+      const navigateToBooks = (event) => {
+        if (event.type === 'keydown' && event.key !== 'Enter' && event.key !== ' ') return
+        event.preventDefault()
+        event.stopPropagation()
+        window.location.assign('/books')
+      }
+      control.addEventListener('click', navigateToBooks)
+      control.addEventListener('keydown', navigateToBooks)
     })
 
     const hero = main.querySelector('h1')
@@ -443,7 +487,7 @@
     }
 
     const bookSection = main.querySelector('#books')
-    const paragraphs = [...main.querySelectorAll('p')]
+    const paragraphs = [...document.querySelectorAll('p')]
     paragraphs.forEach((paragraph) => {
       const text = (paragraph.textContent || '').replace(/\\s+/g, ' ').trim()
       if (/^Raed My Books$/i.test(text)) paragraph.textContent = `Read ${author.name}'s Books`
@@ -451,7 +495,12 @@
       if (/Journey through|Every story is crafted/i.test(text)) {
         paragraph.textContent = 'Discover books shaped by American history and a lifetime in music—from Civil War-era Memphis to the clarinet and the concert stage.'
       }
+      if (/^Crafted with rich imagination to transport every reader into an epic fantasy adventure\.?$/i.test(text)) {
+        paragraph.textContent = 'From Civil War-era Memphis to the concert stage, these books explore history, identity, music, and the people whose stories deserve to be remembered.'
+      }
     })
+    const contactHeading = [...document.querySelectorAll('h4')].find((element) => /Join the author on an unforgettable journey through a world of magic/i.test(element.textContent || ''))
+    if (contactHeading) contactHeading.textContent = 'Stories shaped by history, music, and memory.'
     const panels = [...(bookSection?.querySelectorAll('[data-jg-book-cover]') || [])]
     const activePanel = panels.sort((a, b) => {
       const rectA = a.getBoundingClientRect()
@@ -525,15 +574,27 @@
     const verifiedEmail = author.email ? `mailto:${author.email}`.toLowerCase() : ''
     footer?.querySelectorAll('a').forEach((link) => {
       const href = (link.getAttribute('href') || '').toLowerCase()
+      const labelContent = link.cloneNode(true)
+      labelContent.querySelectorAll('style, script').forEach((node) => node.remove())
+      const label = (labelContent.textContent || '').replace(/\u00a0/g, ' ').replace(/\s+/g, '').toLowerCase()
       if ((href.startsWith('mailto:') && href !== verifiedEmail) || href.startsWith('tel:')) link.remove()
+      if (label === 'about') link.href = '/#about'
+      if (label === 'blog') link.href = '/blog'
+      if (label === 'bookshelf' || label === 'books') link.href = '/books'
+      if (label === 'contact') link.href = '/#contact'
     })
-    if (footer && !footer.querySelector('[data-jg-experience-link]')) {
-      const experienceLink = document.createElement('a')
-      experienceLink.href = '/experience'
-      experienceLink.className = 'jg-experience-link'
-      experienceLink.dataset.jgExperienceLink = 'true'
-      experienceLink.textContent = 'Explore the 3D bookshelf ↗'
-      footer.append(experienceLink)
+    footer?.querySelectorAll('a').forEach((link) => {
+      if (/Explore the 3D bookshelf/i.test(link.textContent || '')) link.remove()
+    })
+    if (footer) {
+      let copyright = footer.querySelector('[data-jg-copyright]')
+      if (!copyright) {
+        copyright = document.createElement('p')
+        copyright.dataset.jgCopyright = 'true'
+        copyright.className = 'jg-copyright'
+        footer.append(copyright)
+      }
+      copyright.textContent = `© ${new Date().getFullYear()} ${author.name}`
     }
 
     main.querySelectorAll('h2, h3, p, a, span').forEach((element) => {

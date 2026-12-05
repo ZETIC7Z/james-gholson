@@ -1,6 +1,7 @@
 ---
 title: The story behind Feets
-description: A look at James Gholson Jr.’s Civil War novel, following Roche from an apprenticeship in Memphis to the Second Battle of Nashville.
+description: In Feets, James Gholson Jr. follows Roche, a young African American apprentice blacksmith, from Civil War-era Memphis to Fort Pillow and the Second Battle of Nashville.
+date: '2026-12-06'
 status: published
 tags:
   - Feets
@@ -8,8 +9,10 @@ tags:
   - Memphis
 category: FROM THE LIBRARY
 sortOrder: 1
+image: /images/blog/feets-memphis-forge.png
+imageAlt: An apprentice blacksmith stands before a glowing forge in Civil War-era Memphis.
 ---
 
-James Gholson Jr.’s novel Feets follows Roche, a young African American apprentice blacksmith in Civil War-era Memphis. A discovery at Fort Pillow changes the course of Roche’s life, leading him to join the Union Army. His journey continues toward the Second Battle of Nashville.
+Feets begins in Civil War-era Memphis, where Roche is learning the craft of blacksmithing. A discovery at Fort Pillow redirects his life and leads him to join the Union Army; his journey continues toward the Second Battle of Nashville.
 
-The story brings together the craft of blacksmithing, the struggle for freedom, and a young man’s path through a defining period in American history. Explore Feets and James Gholson Jr.’s other published books through his Amazon author page.
+Roche’s story brings the work of an apprentice into contact with the upheaval of the Civil War. The novel follows a young man facing consequential choices while moving through places and events that shaped American history.
