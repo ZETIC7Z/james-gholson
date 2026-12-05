@@ -658,6 +658,29 @@
     })
   }
 
+  const fullPageRoutes = [
+    { match: /^(?:\.\/|\/)?blog(?:\.html)?$/i, to: () => '/blog' },
+    { match: /^\/blog\/[^/?#]+$/i, to: (href) => href },
+    { match: /^(?:\.\/|\/)?books(?:\.html)?$/i, to: () => '/books' },
+  ]
+
+  const navigateToFullPageRoute = (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    const link = event.target instanceof Element ? event.target.closest('a[href]') : null
+    if (!link || (link.target && link.target !== '_self')) return
+    const href = link.getAttribute('href') || ''
+    const route = fullPageRoutes.find(({ match }) => match.test(href))
+    if (!route) return
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    window.location.assign(route.to(href))
+  }
+
+  if (!window.__JG_ROUTE_GUARD) {
+    window.__JG_ROUTE_GUARD = true
+    window.addEventListener('click', navigateToFullPageRoute, true)
+  }
+
   window.__JG_REBRAND_OBSERVER?.disconnect()
   const observer = new MutationObserver(applyAfterHydration)
   window.__JG_REBRAND_OBSERVER = observer
