@@ -1,6 +1,6 @@
 ---
 title: Reading Rampage
-description: A published title by James Gholson Jr.
+description: Six practical reading “sprints” focus on concentration, vocabulary, eye exercises, reading in phrases, and rapid serial visual presentation to build reading speed and comprehension.
 status: published
 tags:
   - Books

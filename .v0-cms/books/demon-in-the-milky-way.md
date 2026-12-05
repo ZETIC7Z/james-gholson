@@ -1,6 +1,6 @@
 ---
 title: Demon in the Milky Way
-description: A work of fiction by James Gholson Jr.
+description: Memphis entrepreneurs Tiffany and Daemon travel south to an enterprise conference in Gulfport, Mississippi, where an unexpected journey brings challenges, discoveries, and revelation.
 status: published
 tags:
   - Fiction

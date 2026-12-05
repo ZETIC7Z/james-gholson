@@ -28,10 +28,11 @@ const escapeAttribute = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 export async function GET() {
-  const [authorEntry, bookEntries, reviewEntries, template] = await Promise.all([
+  const [authorEntry, bookEntries, reviewEntries, blogEntries, template] = await Promise.all([
     cms.getEntry('authors', 'james-gholson'),
     cms.getEntries('books'),
     cms.getEntries('reviews'),
+    cms.getEntries('blog'),
     readFile(path.join(process.cwd(), 'public/framer/index.html'), 'utf8'),
   ])
 
@@ -44,10 +45,14 @@ export async function GET() {
     .filter((entry) => entry.data.status === 'published')
     .sort((a, b) => a.data.sortOrder - b.data.sortOrder)
     .map((entry) => ({ slug: entry.slug, ...entry.data }))
+  const posts = blogEntries
+    .filter((entry) => entry.data.status === 'published')
+    .sort((a, b) => a.data.sortOrder - b.data.sortOrder)
+    .map((entry) => ({ slug: entry.slug, ...entry.data, body: entry.body }))
 
   const description = `Explore ${author.name}'s books, biography, and musical life. Author, retired clarinet professor, and Memphis Symphony principal clarinetist.`
   const title = `${author.name} — Author, Musician & Educator`
-  const content = safeJson({ author, books, reviews })
+  const content = safeJson({ author, books, reviews, posts })
   const injectedContent = `<script>window.__JG_CONTENT__=${content}</script><script src="/jg-rebrand.js?v=21" defer></script>`
 
   let html = template

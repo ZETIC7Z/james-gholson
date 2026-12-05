@@ -1,6 +1,6 @@
 ---
 title: Feets
-description: Roche, an apprentice blacksmith in Civil War-era Memphis, makes a discovery at Fort Pillow that leads him to join the Union Army and fight at the Second Battle of Nashville.
+description: Told through the experiences of Roche, a young African American apprentice blacksmith in Civil War-era Memphis, the novel follows him from the city to Fort Pillow, where a discovery leads to his joining the Union Army, and onward to the Second Battle of Nashville.
 subtitle: A novel of freedom, courage, and Civil War Memphis
 status: published
 tags:

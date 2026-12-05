@@ -1,6 +1,6 @@
 ---
 title: TIGHT
-description: A novel by James Gholson Jr.
+description: When Dr. Mercedes Pleasure dies under mysterious circumstances in Richmond, reporter Max Frazier investigates her killing. The search becomes a personal test that forces him to examine his own life.
 subtitle: A novel by James Gholson Jr.
 status: published
 tags:

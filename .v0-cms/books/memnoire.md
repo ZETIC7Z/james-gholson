@@ -1,7 +1,7 @@
 ---
 title: MemNoire
 subtitle: Politics of a Fresh Apprenticeship
-description: A work of fiction subtitled Politics of a Fresh Apprenticeship.
+description: Set in Memphis’s art world, the novel follows Urchin as he begins an apprenticeship with sculptor Afri Walker and encounters the jealousy and betrayal surrounding the work.
 status: published
 tags:
   - Fiction

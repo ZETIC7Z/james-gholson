@@ -40,6 +40,13 @@ export default defineConfig({
         sortOrder: z.number().default(0),
       }),
     }),
+    blog: defineCollection({
+      label: 'Blog',
+      schema: defaultSchema.extend({
+        category: z.string().default('AUTHOR NOTES'),
+        sortOrder: z.number().default(0),
+      }),
+    }),
     books: defineCollection({
       label: 'Books',
       schema: defaultSchema.extend({

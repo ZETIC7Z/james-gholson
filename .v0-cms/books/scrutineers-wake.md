@@ -1,6 +1,6 @@
 ---
 title: "Scrutineer's Wake: Discovery in D.C."
-description: A work of fiction subtitled Discovery in D.C.
+description: Historian Jalen Harkness faces a difficult teaching challenge when a new student who is being bullied joins his class. Helping the student threatens to derail Harkness’s own plans for growth as a historian.
 status: published
 tags:
   - Fiction

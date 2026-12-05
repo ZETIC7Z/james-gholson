@@ -1,6 +1,6 @@
 ---
 title: "The Apostle's Pouch"
-description: A work of fiction by James Gholson Jr.
+description: Cameron Cooper, an African American high-school student with college basketball ambitions, faces a conflict of confidence and identity when a disabled Vietnam veteran repeatedly challenges his performance on and off the court.
 status: published
 tags:
   - Fiction

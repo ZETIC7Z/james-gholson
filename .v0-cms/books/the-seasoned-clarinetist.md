@@ -1,6 +1,6 @@
 ---
 title: The Seasoned Clarinetist
-description: A music title by retired clarinet professor and Memphis Symphony principal James Gholson Jr.
+description: A musician’s guide to a lifetime with the clarinet, built around James Gholson’s interviews with prominent clarinet teachers and their approaches to teaching, practice, tone, technique, and musical preparation.
 subtitle: A musician’s guide to a lifetime at the instrument
 status: published
 tags:

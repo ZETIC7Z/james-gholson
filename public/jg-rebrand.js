@@ -2,7 +2,7 @@
   const content = window.__JG_CONTENT__
   if (!content) return
 
-  const { author, books = [], reviews = [] } = content
+  const { author, books = [], reviews = [], posts = [] } = content
   let main = document.querySelector('.framer-Xug43')
   if (!main) return
 
@@ -46,9 +46,10 @@
     const book = coverFor(headerBookIndex)
     if (currentSrc !== book.image) image.setAttribute('src', book.image)
     image.removeAttribute('srcset')
-    image.alt = `Cover of ${book.title} by ${author.name}`
-    image.style.objectFit = 'contain'
-    image.dataset.jgBookCover = book.slug
+      image.alt = `Cover of ${book.title} by ${author.name}`
+      image.style.objectFit = 'contain'
+      image.style.objectPosition = 'center'
+      image.dataset.jgBookCover = book.slug
     image.dataset.jgAppliedSrc = book.image
 
     if (image.dataset.jgRotationReady) return
@@ -88,6 +89,21 @@
     section.dataset.jgSwipeReady = 'true'
     section.tabIndex = 0
     section.setAttribute('aria-label', `Bookshelf with ${publishedBooks.length} books. Swipe horizontally or use the arrow keys to browse.`)
+    section.addEventListener('click', (event) => {
+      if (!(event.target instanceof Element)) return
+      const openLink = event.target.closest('a[aria-label^="Open "]')
+      const cover = event.target.closest('[data-jg-book-cover]')
+      if (!openLink && !cover) return
+      const activeCover = cover && cover.parentElement?.getBoundingClientRect().height > 100
+        ? cover
+        : [...section.querySelectorAll('[data-jg-book-cover]')].sort((a, b) => b.getBoundingClientRect().width * b.getBoundingClientRect().height - a.getBoundingClientRect().width * a.getBoundingClientRect().height)[0]
+      if (!openLink && (!cover || cover.parentElement?.getBoundingClientRect().height < 100)) return
+      const book = publishedBooks.find((item) => item.slug === activeCover?.dataset.jgBookCover)
+      if (!book) return
+      event.preventDefault()
+      event.stopPropagation()
+      openDetailPage(book, 'book')
+    }, true)
     section.addEventListener('keydown', (event) => {
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
       event.preventDefault()
@@ -137,6 +153,10 @@
         if (image.getAttribute('src') !== item.image) image.setAttribute('src', item.image)
         image.removeAttribute('srcset')
         image.alt = item.alt || `James Gholson, author and clarinetist`
+        image.style.width = '250px'
+        image.style.height = '333.333px'
+        image.style.objectFit = 'cover'
+        image.style.objectPosition = 'center'
         image.dataset.jgAuthorImage = 'true'
       })
       const backgrounds = [...group.querySelectorAll('[style]')].filter((element) =>
@@ -151,6 +171,96 @@
         element.dataset.jgAuthorImage = 'true'
       })
     })
+  }
+
+  const closeDetailPage = (page) => {
+    page?.remove()
+    document.body.classList.remove('jg-detail-open')
+  }
+
+  const openDetailPage = ({ title, image, description, subtitle, amazonUrl, body, category }, type) => {
+    if (document.querySelector('.jg-detail-page')) return
+    const page = document.createElement('section')
+    page.className = 'jg-detail-page'
+    page.setAttribute('role', 'dialog')
+    page.setAttribute('aria-modal', 'true')
+    page.setAttribute('aria-labelledby', 'jg-detail-title')
+    const opener = document.activeElement
+    const close = document.createElement('button')
+    close.className = 'jg-detail-close'
+    close.type = 'button'
+    close.setAttribute('aria-label', 'Close details')
+    close.textContent = '×'
+    close.addEventListener('click', () => {
+      closeDetailPage(page)
+      opener instanceof HTMLElement && opener.focus()
+    })
+    const cover = document.createElement('img')
+    cover.className = 'jg-detail-cover'
+    cover.src = image || ''
+    cover.alt = `Cover of ${title} by ${author.name}`
+    const content = document.createElement('div')
+    content.className = 'jg-detail-content'
+    const heading = document.createElement('p')
+    heading.className = 'jg-detail-kicker'
+    heading.textContent = type === 'book' ? 'Synopsis' : 'From the author'
+    const titleElement = document.createElement('h1')
+    titleElement.id = 'jg-detail-title'
+    titleElement.textContent = title
+    const summary = document.createElement('p')
+    summary.className = 'jg-detail-summary'
+    summary.textContent = description || subtitle || 'Visit the publisher listing for the complete description.'
+    content.append(heading, titleElement, summary)
+    if (type === 'post' && body) {
+      const articleBody = document.createElement('p')
+      articleBody.className = 'jg-detail-body'
+      articleBody.textContent = body
+      content.append(articleBody)
+    }
+    const retailer = document.createElement('a')
+    retailer.className = 'jg-detail-retailer'
+    retailer.href = amazonUrl || author.amazonStore || '#'
+    retailer.target = '_blank'
+    retailer.rel = 'noreferrer'
+    retailer.textContent = type === 'book' ? 'View this book on Amazon ↗' : 'Browse James Gholson Jr.’s books ↗'
+    content.append(retailer)
+    page.append(close)
+    if (image) page.append(cover)
+    page.append(content)
+    page.addEventListener('click', (event) => {
+      if (event.target === page) closeDetailPage(page)
+    })
+    page.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeDetailPage(page)
+    })
+    document.body.append(page)
+    document.body.classList.add('jg-detail-open')
+    close.focus()
+  }
+
+  const updateBlog = () => {
+    const heading = [...main.querySelectorAll('h1, h2, h3')].find((element) => /Posts From My Blog/i.test(element.textContent || ''))
+    if (!heading || !posts.length) return
+    let section = heading
+    while (section.parentElement && section.parentElement !== main) section = section.parentElement
+    const candidates = [...section.querySelectorAll('a')].filter((link) => /Frostveil|Chronicler|Forgotten Kingdoms/i.test(link.textContent || ''))
+    const post = posts[0]
+    candidates.forEach((link, index) => {
+      if (index > 0) {
+        link.closest('[data-jg-post-card]')?.remove() || link.remove()
+        return
+      }
+      const labels = [...link.querySelectorAll('p, span')]
+      if (labels[0]) labels[0].textContent = post.category || 'FROM THE LIBRARY'
+      if (labels[1]) labels[1].textContent = post.title
+      link.setAttribute('aria-label', `Read ${post.title}`)
+      link.href = `#article-${post.slug}`
+      link.addEventListener('click', (event) => {
+        event.preventDefault()
+        openDetailPage(post, 'post')
+      }, { once: true })
+    })
+    heading.textContent = 'Stories from the library'
   }
 
   const updateReviews = () => {
@@ -194,7 +304,7 @@
     nav?.querySelectorAll('a').forEach((link) => {
       const label = (link.textContent || '').replace(/\s+/g, ' ').trim()
       if (/^gallery$/i.test(label)) link.remove()
-      if (/^faq$/i.test(label)) link.textContent = 'Questions'
+      if (/^questions$/i.test(label)) link.textContent = 'Faq'
       if (/^home$/i.test(label)) link.href = '#main'
       if (/^about$/i.test(label)) link.href = '#about'
       if (/^books$/i.test(label)) link.href = '#books'
@@ -270,6 +380,7 @@
       updateBookshelf()
       updateAuthorImages()
       updateReviews()
+      updateBlog()
       updateCopy()
     })
   }
