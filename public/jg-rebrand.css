@@ -23,7 +23,7 @@
 #books [data-jg-book-cover] {
   background-position: center !important;
   background-repeat: no-repeat !important;
-  background-size: contain !important;
+  background-size: cover !important;
 }
 
 #books .framer-pwz27x-container {

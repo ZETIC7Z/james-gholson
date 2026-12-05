@@ -3,8 +3,8 @@ import { AuthorExperience } from '@/components/author-experience'
 import { cms } from '@/lib/cms'
 
 export const metadata: Metadata = {
-  title: 'James Gholson Jr. — 3D Author Experience',
-  description: 'Explore James Gholson Jr.’s books, music, and author story in an immersive 3D experience.',
+  title: 'James Gholson Jr. | Books, Biography & Music',
+  description: 'Browse the books and biography of James Gholson Jr., musician, educator, and author of historical fiction and music scholarship.',
 }
 
 export default async function ExperiencePage() {

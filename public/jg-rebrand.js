@@ -39,7 +39,7 @@
     const nextImage = `url("${image.replace(/"/g, '%22')}")`
     const changed = element.style.backgroundImage !== nextImage
     if (changed) element.style.backgroundImage = nextImage
-    element.style.backgroundSize = 'contain'
+    element.style.backgroundSize = 'cover'
     element.style.backgroundRepeat = 'no-repeat'
     element.style.backgroundPosition = 'center'
     element.dataset.jgBookCover = book.slug
@@ -156,7 +156,7 @@
     )
     panels.forEach((panel, index) => {
       setCoverBackground(panel, coverFor(shelfBookOffset + index))
-      panel.style.backgroundSize = 'contain'
+      panel.style.backgroundSize = 'cover'
     })
 
     const statusHost = section.querySelector('h3')?.parentElement || section

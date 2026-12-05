@@ -56,10 +56,10 @@ export async function GET(request: Request) {
   const authorPortrait = author.portrait || '/images/author/james-gholson.jpg'
   const shareImage = typeof authorPortrait === 'string' && /^https:\/\//.test(authorPortrait) ? authorPortrait : `${origin}${authorPortrait}`
   const content = safeJson({ author, books, reviews, posts })
-  const injectedContent = `<script>window.__JG_CONTENT__=${content}</script><script src="/jg-rebrand.js?v=45" defer></script>`
+  const injectedContent = `<script>window.__JG_CONTENT__=${content}</script><script src="/jg-rebrand.js?v=50" defer></script>`
 
   let html = template
-    .replace(/<head([^>]*)>/i, '<head$1><base href="/"><link rel="stylesheet" href="/jg-rebrand.css?v=32">')
+    .replace(/<head([^>]*)>/i, '<head$1><base href="/"><link rel="stylesheet" href="/jg-rebrand.css?v=33">')
     .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeAttribute(title)}</title>`)
     .replace(/<meta\s+name="description"[^>]*>/i, `<meta name="description" content="${escapeAttribute(description)}">`)
     .replace(/<meta\s+property="og:title"[^>]*>/i, `<meta property="og:title" content="${escapeAttribute(title)}">`)
@@ -76,7 +76,6 @@ export async function GET(request: Request) {
       const runtimePaths = scriptPaths.filter((src) => !/(?:react[.]production|react-dom(?:-server-legacy[.]browser)?[.]production|react-jsx-runtime[.]production)[.]min-/.test(src))
       return `var scripts = ${JSON.stringify(runtimePaths)};`
     })
-    .replace(/(?:Sofia|Sophia)\s+Monroe/gi, author.name)
     .replace(/<\/head>/i, '<link rel="icon" href="/icon.svg"></head>')
     .replace(/<\/body>/i, `${injectedContent}</body>`)
 
