@@ -257,13 +257,15 @@ body.jg-detail-open {
   outline-offset: 4px;
 }
 
+@media (min-width: 641px) {
+  #books .framer-pwz27x-container div[style*="height: 0px"] {
+    height: 100% !important;
+  }
+}
+
 @media (max-width: 640px) {
   #books .framer-pwz27x-container [style*="width: 0px"] {
     width: 100% !important;
-  }
-
-  #books .framer-pwz27x-container > div > div > div[style*="height: 32px"] {
-    height: clamp(280px, 80vw, 400px) !important;
   }
 
   #main nav {
