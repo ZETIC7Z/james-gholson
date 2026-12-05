@@ -20,6 +20,7 @@
   if (!publishedBooks.length) return
 
   let headerBookIndex = 0
+  let headerSlideshowStarted = false
   let shelfBookOffset = 0
   let swipeStart = null
   let touchSwipeStart = null
@@ -51,12 +52,16 @@
   const updateHeaderSlideshow = () => {
     const switcher = main.querySelector('[aria-label*="switcher" i]')
     const image = switcher?.querySelector('img')
-    if (!image) return
+    if (!switcher || !image) return
 
-    const currentSrc = image.getAttribute('src') || ''
     const book = coverFor(headerBookIndex)
     const slideshowImage = slideshowImageFor(book)
-    if (currentSrc !== slideshowImage) image.setAttribute('src', slideshowImage)
+    const slideshowBackground = `url("${slideshowImage.replace(/"/g, '%22')}")`
+    switcher.classList.add('jg-controlled-switcher')
+    if (switcher.style.getPropertyValue('--jg-slide-image') !== slideshowBackground) {
+      switcher.style.setProperty('--jg-slide-image', slideshowBackground)
+    }
+    if ((image.getAttribute('src') || '') !== slideshowImage) image.setAttribute('src', slideshowImage)
     image.removeAttribute('srcset')
     image.alt = `Cover of ${book.title} by ${author.name}`
     image.style.width = '100%'
@@ -69,11 +74,26 @@
     image.dataset.jgBookCover = book.slug
     image.dataset.jgAppliedSrc = slideshowImage
 
-    if (image.dataset.jgRotationReady) return
-    image.dataset.jgRotationReady = 'true'
-    image.style.transition = 'opacity 420ms cubic-bezier(0.4, 0, 0.2, 1)'
-    image.style.opacity = '1'
+    if (headerSlideshowStarted) return
+    headerSlideshowStarted = true
 
+    const getCurrentSwitcher = () => main.querySelector('[aria-label*="switcher" i]')
+    const setCurrentSlide = (nextSlide) => {
+      const activeSwitcher = getCurrentSwitcher()
+      if (!activeSwitcher) return false
+      const activeImage = activeSwitcher.querySelector('img')
+      const src = slideshowImageFor(nextSlide.book)
+      const background = `url("${src.replace(/"/g, '%22')}")`
+      activeSwitcher.style.setProperty('--jg-slide-image', background)
+      if (activeImage) {
+        activeImage.alt = `Cover of ${nextSlide.book.title} by ${author.name}`
+        activeImage.dataset.jgBookCover = nextSlide.book.slug
+        activeImage.dataset.jgAppliedSrc = src
+        if ((activeImage.getAttribute('src') || '') !== src) activeImage.setAttribute('src', src)
+      }
+      activeSwitcher.classList.remove('jg-slide-dark')
+      return true
+    }
     const preloadBook = (index) => {
       const book = coverFor(index)
       const src = slideshowImageFor(book)
@@ -87,7 +107,7 @@
     refreshHeaderPreload = () => {
       preparedSlide = preloadBook((headerBookIndex + 1) % publishedBooks.length)
     }
-    const slideInterval = 8000
+    const slideInterval = 3000
     const fadeDuration = 420
     const scheduleNextSlide = (wait = slideInterval) => {
       window.setTimeout(async () => {
@@ -97,34 +117,36 @@
         } catch {
           // Keep the rotation moving when a browser cannot decode a preload.
         }
-        headerBookIndex = nextSlide.index
-        const nextSrc = slideshowImageFor(nextSlide.book)
-        image.style.opacity = '0'
+        const activeSwitcher = getCurrentSwitcher()
+        if (!activeSwitcher) {
+          scheduleNextSlide(100)
+          return
+        }
+        activeSwitcher.classList.add('jg-slide-dark')
         window.setTimeout(() => {
-          image.alt = `Cover of ${nextSlide.book.title} by ${author.name}`
-          image.dataset.jgBookCover = nextSlide.book.slug
-          image.dataset.jgAppliedSrc = nextSrc
-          image.setAttribute('src', nextSrc)
-          requestAnimationFrame(() => { image.style.opacity = '1' })
+          headerBookIndex = nextSlide.index
+          if (!setCurrentSlide(nextSlide)) {
+            scheduleNextSlide(100)
+            return
+          }
           preparedSlide = preloadBook((headerBookIndex + 1) % publishedBooks.length)
-          scheduleNextSlide(slideInterval - fadeDuration)
+          window.setTimeout(() => scheduleNextSlide(slideInterval), fadeDuration)
         }, fadeDuration)
       }, wait)
     }
-    scheduleNextSlide()
+    scheduleNextSlide(slideInterval)
   }
 
   const browseBySwipe = (deltaX, deltaY, duration = 180) => {
     const horizontalSwipe = Math.abs(deltaX) >= 36 && Math.abs(deltaX) >= Math.abs(deltaY) * 1.2
-    const verticalSwipe = Math.abs(deltaY) >= 36 && Math.abs(deltaY) > Math.abs(deltaX) * 1.2
-    if (!horizontalSwipe && !verticalSwipe) return false
-    const distance = horizontalSwipe ? deltaX : deltaY
+    if (!horizontalSwipe) return false
+    const distance = deltaX
     const speed = Math.abs(distance) / Math.max(duration, 1)
     const steps = Math.max(1, Math.min(6, Math.round(speed / 1.5)))
     const moveForward = distance < 0
     shelfBookOffset = (shelfBookOffset + (moveForward ? steps : -steps) + publishedBooks.length) % publishedBooks.length
     suppressSwipeClick = true
-    window.setTimeout(() => { suppressSwipeClick = false }, 0)
+    window.setTimeout(() => { suppressSwipeClick = false }, 350)
     update()
     return true
   }
@@ -153,7 +175,7 @@
     if (section.dataset.jgSwipeReady) return
     section.dataset.jgSwipeReady = 'true'
     section.tabIndex = 0
-    section.setAttribute('aria-label', `Bookshelf with ${publishedBooks.length} books. Swipe vertically or horizontally on touch screens, drag with a mouse, or use the left and right arrow keys.`)
+    section.setAttribute('aria-label', `Bookshelf with ${publishedBooks.length} books. Swipe horizontally to browse; swipe vertically to scroll the page. Drag with a mouse or use the left and right arrow keys to browse books.`)
     section.addEventListener('click', (event) => {
       if (suppressSwipeClick) {
         event.preventDefault()

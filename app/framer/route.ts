@@ -55,10 +55,10 @@ export async function GET(request: Request) {
   const origin = new URL(request.url).origin
   const shareImage = typeof author.portrait === 'string' && /^https:\/\//.test(author.portrait) ? author.portrait : `${origin}/apple-icon.png`
   const content = safeJson({ author, books, reviews, posts })
-  const injectedContent = `<script>window.__JG_CONTENT__=${content}</script><script src="/jg-rebrand.js?v=32" defer></script>`
+  const injectedContent = `<script>window.__JG_CONTENT__=${content}</script><script src="/jg-rebrand.js?v=41" defer></script>`
 
   let html = template
-    .replace(/<head([^>]*)>/i, '<head$1><base href="/"><link rel="stylesheet" href="/jg-rebrand.css?v=29">')
+    .replace(/<head([^>]*)>/i, '<head$1><base href="/"><link rel="stylesheet" href="/jg-rebrand.css?v=31">')
     .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeAttribute(title)}</title>`)
     .replace(/<meta\s+name="description"[^>]*>/i, `<meta name="description" content="${escapeAttribute(description)}">`)
     .replace(/<meta\s+property="og:title"[^>]*>/i, `<meta property="og:title" content="${escapeAttribute(title)}">`)

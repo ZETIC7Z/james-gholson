@@ -1,7 +1,7 @@
 ---
 title: "Interview with Ed Bland: Cheers for Hip-Hoppers"
 description: A conversation with Ed Bland about hip-hop, by James Gholson Jr.
-status: published
+status: draft
 tags:
   - Music
   - Interview
