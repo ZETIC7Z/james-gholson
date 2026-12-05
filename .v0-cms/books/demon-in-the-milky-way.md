@@ -1,12 +1,12 @@
 ---
 title: Demon in the Milky Way
-description: A title listed on James Gholson Jr.’s Amazon author profile.
+description: A work of fiction by James Gholson Jr.
 status: published
 tags:
   - Fiction
 category: Fiction
 coverTone: slate
-image: /book-covers/demon-in-the-milky-way.jpg
+image: https://hebbkx1anhila5yf.public.blob.vercel-storage.com/71KWWetvVHL._AC_UF1000%2C1000_QL80_FMwebp_-P2F2qrhdFzyoC7Rh5Q1BWeSPAt0Owx.webp
 coverLabel: A JOURNEY BEYOND
 featured: false
 sortOrder: 6

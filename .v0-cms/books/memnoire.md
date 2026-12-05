@@ -1,13 +1,13 @@
 ---
 title: MemNoire
 subtitle: Politics of a Fresh Apprenticeship
-description: A title listed on James Gholson Jr.’s Amazon author profile.
+description: A work of fiction subtitled Politics of a Fresh Apprenticeship.
 status: published
 tags:
   - Fiction
 category: Fiction
 coverTone: green
-image: /book-covers/memnoire.jpg
+image: https://hebbkx1anhila5yf.public.blob.vercel-storage.com/716UgxNwswL._AC_UF1000%2C1000_QL80_FMwebp_-qcS0X0P3ytFQsRnDGIaTEauSwgWqFi.webp
 coverLabel: AN APPRENTICESHIP
 featured: false
 sortOrder: 4

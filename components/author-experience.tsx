@@ -139,7 +139,7 @@ function BookScene() {
 function BookCover({ book, compact = false }: { book: Book; compact?: boolean }) {
   return (
     <div className={`book-cover tone-${book.coverTone} ${compact ? 'book-cover-compact' : ''}`} style={{ '--cover-color': coverColors[book.coverTone] ?? coverColors.blue } as CSSProperties}>
-      {book.image ? <img className="official-book-cover" src={book.image} alt={`${book.title} book cover`} /> : <>
+      {book.image ? <img className={`official-book-cover${book.slug === 'interview-with-ed-bland' ? ' official-book-cover-spread' : ''}`} src={book.image} alt={`Cover of ${book.title} by James Gholson Jr.`} loading="lazy" decoding="async" /> : <>
         <div className="cover-topline">JAMES GHOLSON, JR.</div>
         <div className="cover-art" aria-hidden="true">
           <span className="cover-orbit cover-orbit-one" />
@@ -161,18 +161,39 @@ export function AuthorExperience({ author, books }: { author: Author; books: Boo
   const [selected, setSelected] = useState<Book | null>(null)
   const heroRef = useRef<HTMLElement>(null)
   const cardsRef = useRef<HTMLDivElement>(null)
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     const ctx = gsap.context(() => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        gsap.set('.reveal-up', { clearProps: 'all' })
+        gsap.set('.hero-scene', { opacity: 1, scale: 1, rotate: 0 })
+        return
+      }
       gsap.fromTo('.reveal-up', { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, stagger: 0.12, ease: 'power3.out', delay: 0.12 })
       gsap.fromTo('.hero-scene', { opacity: 0, scale: 0.94, rotate: 1.5 }, { opacity: 1, scale: 1, rotate: 0, duration: 1.4, ease: 'power3.out', delay: 0.18 })
     }, heroRef)
     return () => ctx.revert()
   }, [])
 
-  const openBook = (book: Book) => setSelected(book)
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!selected || !dialog) return
+    dialog.showModal()
+    return () => dialog.close()
+  }, [selected])
+
+  const openBook = (book: Book, event: MouseEvent<HTMLButtonElement>) => {
+    triggerRef.current = event.currentTarget
+    setSelected(book)
+  }
+  const closeBook = () => {
+    setSelected(null)
+    requestAnimationFrame(() => triggerRef.current?.focus())
+  }
   const onDialogClick = (event: MouseEvent<HTMLDialogElement>) => {
-    if (event.target === event.currentTarget) setSelected(null)
+    if (event.target === event.currentTarget) closeBook()
   }
 
   return (
@@ -195,7 +216,7 @@ export function AuthorExperience({ author, books }: { author: Author; books: Boo
             <a className="button button-dark" href="#books">Explore the books <ArrowDown size={16} /></a>
             <a className="text-link" href="#about">Meet the author <ArrowUpRight size={15} /></a>
           </div>
-          <div className="hero-footnote reveal-up"><span>01 — 11</span><span>A lifetime in music &amp; letters</span></div>
+          <div className="hero-footnote reveal-up"><span>01 — {String(books.length).padStart(2, '0')}</span><span>A lifetime in music &amp; letters</span></div>
         </div>
         <BookScene />
         <span className="hero-index">JAMES<br />GHOLSON<br /><b>JR.</b></span>
@@ -208,7 +229,7 @@ export function AuthorExperience({ author, books }: { author: Author; books: Boo
         </div>
         <div className="book-grid" ref={cardsRef}>
           {books.map((book, index) => (
-            <button className="book-card" key={book.slug} onClick={() => openBook(book)} aria-label={`View ${book.title}`}>
+            <button className="book-card" key={book.slug} onClick={(event) => openBook(book, event)} aria-label={`View ${book.title}`}>
               <div className="book-card-cover"><BookCover book={book} /></div>
               <div className="book-meta"><span>{String(index + 1).padStart(2, '0')} / {String(books.length).padStart(2, '0')}</span><ArrowUpRight size={16} /></div>
               <h3>{book.title}</h3>
@@ -227,8 +248,8 @@ export function AuthorExperience({ author, books }: { author: Author; books: Boo
           <h2>Meet James<br /><em>Gholson, Jr.</em></h2>
           <p className="about-bio">{author.bio?.split('\n\n')[0] || 'A musician, educator, and writer whose work bridges the performing arts and American history.'}</p>
           <div className="credentials">
-            <div><strong>DMA</strong><span>Doctor of Musical Arts</span></div>
-            <div><strong>Memphis</strong><span>Home &amp; inspiration</span></div>
+            <div><strong>{author.credentials || 'DMA'}</strong><span>Doctor of Musical Arts</span></div>
+            <div><strong>{author.location || 'Memphis, Tennessee'}</strong><span>Based in Tennessee</span></div>
             <div><strong>2007</strong><span>University of Memphis FLAME Award</span></div>
           </div>
           <div className="about-links">
@@ -241,11 +262,11 @@ export function AuthorExperience({ author, books }: { author: Author; books: Boo
       <footer className="site-footer"><a className="wordmark" href="#home">JG<span>.</span></a><p>© {new Date().getFullYear()} James Gholson, Jr.</p><a href={author.amazonStore} target="_blank" rel="noreferrer">Find his books on Amazon <ArrowUpRight size={14} /></a></footer>
 
       {selected && (
-        <dialog open className="book-dialog" onClick={onDialogClick} aria-label={`${selected.title} book details`}>
+        <dialog ref={dialogRef} className="book-dialog" onCancel={(event) => { event.preventDefault(); closeBook() }} onClick={onDialogClick} aria-labelledby="book-dialog-title">
           <div className="dialog-panel">
-            <button className="dialog-close" onClick={() => setSelected(null)} aria-label="Close book details"><X size={18} /></button>
+            <button className="dialog-close" onClick={closeBook} aria-label="Close book details"><X size={18} /></button>
             <div className="dialog-cover"><BookCover book={selected} /></div>
-            <div className="dialog-copy"><p className="eyebrow">{selected.category || 'A BOOK BY JAMES GHOLSON, JR.'}</p><h2>{selected.title}</h2>{selected.subtitle && <p className="dialog-subtitle">{selected.subtitle}</p>}<p className="dialog-description">{selected.description || 'Discover this title by James Gholson Jr. on Amazon.'}</p><a className="button button-dark" href={selected.amazonUrl || author.amazonStore} target="_blank" rel="noreferrer">Buy on Amazon <ArrowUpRight size={16} /></a><span className="dialog-note"><BookOpen size={14} /> Formats and availability may vary by retailer.</span></div>
+            <div className="dialog-copy"><p className="eyebrow">{selected.category || 'A BOOK BY JAMES GHOLSON, JR.'}</p><h2 id="book-dialog-title">{selected.title}</h2>{selected.subtitle && <p className="dialog-subtitle">{selected.subtitle}</p>}<p className="dialog-description">{selected.description || 'A published title by James Gholson Jr. Find current formats and availability on Amazon.'}</p><a className="button button-dark" href={selected.amazonUrl || author.amazonStore} target="_blank" rel="noreferrer">Find on Amazon <ArrowUpRight size={16} /></a><span className="dialog-note"><BookOpen size={14} /> Formats and availability may vary by retailer.</span></div>
           </div>
         </dialog>
       )}

@@ -1,12 +1,12 @@
 ---
 title: Reading Rampage
-description: A title listed on James Gholson Jr.’s Amazon author profile.
+description: A published title by James Gholson Jr.
 status: published
 tags:
   - Books
 category: Books
 coverTone: plum
-image: /book-covers/reading-rampage.jpg
+image: https://hebbkx1anhila5yf.public.blob.vercel-storage.com/51AfEL3jGSL._UF1000%2C1000_QL80_FMwebp_-C82vgqwMABZHKm3kweJccqd4MlLmzZ.webp
 coverLabel: READING RAMPAGE
 featured: false
 sortOrder: 5

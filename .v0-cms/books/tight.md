@@ -1,13 +1,13 @@
 ---
 title: TIGHT
-description: A title listed on James Gholson Jr.’s Amazon author profile.
+description: A novel by James Gholson Jr.
 subtitle: A novel by James Gholson Jr.
 status: published
 tags:
   - Fiction
 category: Fiction
 coverTone: red
-image: /book-covers/tight.jpg
+image: https://hebbkx1anhila5yf.public.blob.vercel-storage.com/41KIeVAr1UL._UF1000%2C1000_QL80_FMwebp_-vwMtz4U3D1YZ6GVULwHND83vOMU7dT.webp
 coverLabel: A NOVEL
 featured: false
 sortOrder: 3
