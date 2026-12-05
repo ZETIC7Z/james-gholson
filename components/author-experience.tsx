@@ -110,8 +110,10 @@ function BookScene() {
     try {
       const context = probe.getContext('webgl2') || probe.getContext('webgl')
       if (!context) return
+      const rendererExtension = context.getExtension('WEBGL_debug_renderer_info')
+      const renderer = context.getParameter(rendererExtension?.UNMASKED_RENDERER_WEBGL ?? context.RENDERER)
       context.getExtension('WEBGL_lose_context')?.loseContext()
-      setWebglReady(true)
+      if (!/llvmpipe|swiftshader|software/i.test(String(renderer))) setWebglReady(true)
     } catch {
       setWebglReady(false)
     }
