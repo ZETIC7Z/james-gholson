@@ -100,7 +100,7 @@ button { color: inherit; font: inherit; }
 .cover-orbit-one { transform: translate(-15px, 8px); }
 .cover-orbit-two { transform: translate(18px, -10px); width: 50px; height: 50px; }
 .cover-mark { position: relative; z-index: 1; font: 22px var(--font-geist-mono), monospace; color: #f0dfc2; }
-.cover-copy { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 7px; text-align: center; }
+.cover-copy { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 7px; padding: 4px; background: var(--cover-color); text-align: center; }
 .cover-label { font: 7px var(--font-geist-mono), monospace; letter-spacing: .15em; opacity: .85; }
 .cover-title { font-size: 19px; line-height: 1.08; font-weight: 500; letter-spacing: -.04em; text-wrap: balance; }
 .cover-subtitle { font-size: 8px; line-height: 1.4; opacity: .8; }
