@@ -8,6 +8,7 @@ tags:
   - Clarinet
 category: Music
 coverTone: blue
+image: /book-covers/the-seasoned-clarinetist.jpg
 coverLabel: THE ART OF LISTENING
 featured: true
 sortOrder: 1

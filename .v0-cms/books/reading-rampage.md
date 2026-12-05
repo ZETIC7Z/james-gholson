@@ -6,6 +6,7 @@ tags:
   - Books
 category: Books
 coverTone: plum
+image: /book-covers/reading-rampage.jpg
 coverLabel: READING RAMPAGE
 featured: false
 sortOrder: 5

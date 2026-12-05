@@ -8,6 +8,7 @@ tags:
   - American history
 category: Historical fiction
 coverTone: ochre
+image: /book-covers/feets.jpg
 coverLabel: MEMPHIS · 1864
 featured: true
 sortOrder: 2

@@ -6,6 +6,7 @@ tags:
   - Fiction
 category: Fiction
 coverTone: slate
+image: /book-covers/demon-in-the-milky-way.jpg
 coverLabel: A JOURNEY BEYOND
 featured: false
 sortOrder: 6

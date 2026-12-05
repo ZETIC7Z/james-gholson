@@ -195,7 +195,7 @@ export function AuthorExperience({ author, books }: { author: Author; books: Boo
             <a className="button button-dark" href="#books">Explore the books <ArrowDown size={16} /></a>
             <a className="text-link" href="#about">Meet the author <ArrowUpRight size={15} /></a>
           </div>
-          <div className="hero-footnote reveal-up"><span>01 — 06</span><span>A lifetime in music &amp; letters</span></div>
+          <div className="hero-footnote reveal-up"><span>01 — 11</span><span>A lifetime in music &amp; letters</span></div>
         </div>
         <BookScene />
         <span className="hero-index">JAMES<br />GHOLSON<br /><b>JR.</b></span>

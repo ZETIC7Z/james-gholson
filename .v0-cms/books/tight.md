@@ -7,6 +7,7 @@ tags:
   - Fiction
 category: Fiction
 coverTone: red
+image: /book-covers/tight.jpg
 coverLabel: A NOVEL
 featured: false
 sortOrder: 3

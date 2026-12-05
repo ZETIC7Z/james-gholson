@@ -7,6 +7,7 @@ tags:
   - Fiction
 category: Fiction
 coverTone: green
+image: /book-covers/memnoire.jpg
 coverLabel: AN APPRENTICESHIP
 featured: false
 sortOrder: 4

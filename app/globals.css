@@ -88,7 +88,7 @@ button { color: inherit; font: inherit; }
 .book-card:hover .book-card-cover { background: #d9d2c5; }
 .book-cover { position: relative; width: 190px; height: 275px; overflow: hidden; color: #f4f0e7; background: var(--cover-color); box-shadow: 6px 8px 0 #28302e, 11px 11px 18px #272a2824; padding: 17px 15px 15px; display: flex; flex-direction: column; justify-content: space-between; transform: perspective(800px) rotateY(-5deg); transition: transform .45s cubic-bezier(.2,.7,.2,1); }
 .book-card:hover .book-cover { transform: perspective(800px) rotateY(-1deg) translateY(-7px); }
-.official-book-cover { display: block; width: 100%; height: 100%; object-fit: cover; }
+.official-book-cover { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
 .author-portrait { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .cover-topline, .cover-bottom { position: relative; z-index: 1; font: 8px var(--font-geist-mono), monospace; letter-spacing: .12em; }
 .cover-topline { opacity: .83; }

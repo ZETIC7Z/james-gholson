@@ -16,6 +16,7 @@ bio: >-
   Civil War-era Memphis, Fort Pillow, and the Second Battle of Nashville.
   Gholson researched the story across historic battlefields and archives.
 amazonStore: https://www.amazon.com/stores/James-Gholson-Jr/author/B0047W3QCG
+portrait: https://hebbkx1anhila5yf.public.blob.vercel-storage.com/1796471067929-9XCTLA3wrDGMpxbobvXY7IRYmlbRfD.jpg
 website: http://www.unitus.org
 location: Memphis, Tennessee
 ---
