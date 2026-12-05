@@ -3,6 +3,20 @@
   box-sizing: border-box;
 }
 
+#__framer-badge-container,
+#__framer-editorbar-container {
+  display: none !important;
+}
+
+#books [data-jg-book-cover] {
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
+
+#books .framer-pwz27x-container {
+  touch-action: pan-y;
+}
+
 #main .jg-book-card h3,
 #main .jg-contact-panel h3 {
   text-wrap: balance;

@@ -48,7 +48,7 @@ export async function GET() {
   const description = `Explore ${author.name}'s books, biography, and musical life. Author, retired clarinet professor, and Memphis Symphony principal clarinetist.`
   const title = `${author.name} — Author, Musician & Educator`
   const content = safeJson({ author, books, reviews })
-  const injectedContent = `<script>window.__JG_CONTENT__=${content}</script><script src="/jg-rebrand.js?v=13" defer></script>`
+  const injectedContent = `<script>window.__JG_CONTENT__=${content}</script><script src="/jg-rebrand.js?v=21" defer></script>`
 
   let html = template
     .replace(/<head([^>]*)>/i, '<head$1><base href="/"><link rel="stylesheet" href="/jg-rebrand.css">')
