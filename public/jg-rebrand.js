@@ -7,6 +7,8 @@
   const normalize = (value) => (value || '').replace(/\s+/g, ' ').trim()
   const main = document.querySelector('.framer-Xug43')
   if (!main) return
+  const headingText = normalize(main.querySelector('h1')?.textContent)
+  if (document.documentElement.dataset.jgRebranded === 'true' && !/^Step into the World of Magic/.test(headingText)) return
 
   const findHeading = (text) =>
     [...main.querySelectorAll('h1, h2, h3')].find((heading) => normalize(heading.textContent) === text)
@@ -26,6 +28,10 @@
   style.id = 'jg-rebrand-inline-styles'
   style.textContent = `
     .jg-accent { color: #e5a34f; }
+    .jg-hero-media { width: min(100%, 1100px); margin: 0 auto 30px; overflow: hidden; border-radius: 16px; }
+    .jg-hero-media img { display: block; width: 100%; max-height: 360px; aspect-ratio: 16 / 7; object-fit: cover; object-position: center; }
+    .jg-gallery-nav-link { color: #f3e8d9 !important; font: inherit; text-decoration: none !important; }
+    .jg-gallery-nav-link:focus-visible { outline: 2px solid #e5a34f; outline-offset: 4px; }
     .jg-author-meta { margin-top: 8px !important; color: #b17a72 !important; font-family: "Instrument Sans", sans-serif !important; font-size: 14px !important; letter-spacing: .08em; }
     .jg-book-list { display: block !important; width: 100% !important; max-width: none !important; }
     .jg-book-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 24px; width: min(1160px, calc(100% - 48px)); margin: 42px auto 72px; }
@@ -114,6 +120,7 @@
     })
     if (!Array.from(nav.querySelectorAll('a')).some((link) => normalize(link.textContent) === 'Gallery')) {
       const galleryLink = document.createElement('a')
+      galleryLink.className = 'jg-gallery-nav-link'
       galleryLink.href = '#jg-gallery'
       galleryLink.textContent = 'Gallery'
       nav.append(galleryLink)
@@ -131,7 +138,19 @@
     heroHeading.classList.add('jg-hero-title')
     heroHeading.innerHTML = 'Stories shaped by <span class="jg-accent">history &amp; sound.</span>'
   }
+  const heroRoot = heroHeading && rootSection(heroHeading)
   const heroImage = main.querySelector('[aria-label="Animated image switcher"] img')
+  const switcherPlaceholder = [...main.querySelectorAll('*')].find((element) =>
+    element.childElementCount === 0 && normalize(element.textContent).toLowerCase() === 'add images to start the switcher'
+  )
+  if (switcherPlaceholder) {
+    const placeholderContainer = switcherPlaceholder.parentElement
+    if (placeholderContainer && !placeholderContainer.contains(heroHeading) && normalize(placeholderContainer.textContent) === normalize(switcherPlaceholder.textContent)) {
+      placeholderContainer.remove()
+    } else {
+      switcherPlaceholder.remove()
+    }
+  }
   if (heroImage) {
     heroImage.src = '/author-hero.png'
     heroImage.alt = 'An open book and clarinet on a desk'
@@ -139,7 +158,20 @@
     heroImage.style.objectFit = 'cover'
     heroImage.style.objectPosition = 'center center'
   }
-  const heroRoot = heroHeading && rootSection(heroHeading)
+  let heroMedia = main.querySelector('.jg-hero-media')
+  if (!heroMedia && heroHeading) {
+    heroMedia = document.createElement('div')
+    heroMedia.className = 'jg-hero-media'
+    heroHeading.insertAdjacentElement('beforebegin', heroMedia)
+  }
+  if (heroMedia && !heroMedia.querySelector('img')) {
+    const image = document.createElement('img')
+    image.src = '/author-hero.png'
+    image.alt = 'An open book and clarinet on a desk'
+    image.decoding = 'async'
+    image.fetchPriority = 'high'
+    heroMedia.append(image)
+  }
   if (heroRoot) {
     heroRoot.querySelectorAll('p').forEach((paragraph) => {
       const text = normalize(paragraph.textContent)
@@ -202,6 +234,11 @@
         const cover = document.createElement('img')
         cover.src = getCover(book)
         cover.alt = `Cover of ${book.title} by ${author.name}`
+        cover.onerror = () => {
+          cover.onerror = null
+          const localCover = `/book-covers/${book.slug}.jpg`
+          if (cover.getAttribute('src') !== localCover) cover.src = localCover
+        }
         cover.loading = 'lazy'
         cover.decoding = 'async'
         art.append(cover)
@@ -446,9 +483,11 @@
   main.querySelectorAll('img').forEach((image) => {
     if (image.closest('.jg-book-grid') || image.closest('#about') || (gallerySection && gallerySection.contains(image))) return
     if (image.closest('[aria-label="Animated image switcher"]')) {
-      image.src = '/author-hero.png'
-      image.alt = 'An open book and clarinet on a desk'
-      image.removeAttribute('srcset')
+      if (image.getAttribute('src') !== '/author-hero.png' || image.hasAttribute('srcset')) {
+        image.src = '/author-hero.png'
+        image.alt = 'An open book and clarinet on a desk'
+        image.removeAttribute('srcset')
+      }
       return
     }
     if (image.src.includes('/assets/images/') || image.src.includes('framerusercontent.com/images/')) {
@@ -459,18 +498,23 @@
   })
 
   removeEditorChrome()
+  window.__JG_CHROME_OBSERVER?.disconnect()
   const chromeObserver = new MutationObserver(removeEditorChrome)
+  window.__JG_CHROME_OBSERVER = chromeObserver
   chromeObserver.observe(document.body, { childList: true, subtree: true })
   window.setTimeout(() => chromeObserver.disconnect(), 10000)
   document.documentElement.dataset.jgRebranded = 'true'
 
+  window.__JG_IMAGE_OBSERVER?.disconnect()
   const observer = new MutationObserver(() => {
     document.querySelectorAll('img').forEach((image) => {
       if (image.closest('.jg-book-grid') || image.closest('#about') || (gallerySection && gallerySection.contains(image))) return
       if (image.closest('[aria-label="Animated image switcher"]')) {
-        image.src = '/author-hero.png'
-        image.alt = 'An open book and clarinet on a desk'
-        image.removeAttribute('srcset')
+        if (image.getAttribute('src') !== '/author-hero.png' || image.hasAttribute('srcset')) {
+          image.src = '/author-hero.png'
+          image.alt = 'An open book and clarinet on a desk'
+          image.removeAttribute('srcset')
+        }
         return
       }
       if (image.src.includes('/assets/images/') || image.src.includes('framerusercontent.com/images/')) {
@@ -479,18 +523,41 @@
       }
     })
   })
+  window.__JG_IMAGE_OBSERVER = observer
   observer.observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'srcset'] })
   }
 
   const start = () => {
-    run()
-    const recoveryObserver = new MutationObserver(() => {
-      const text = document.body.innerText
-      if (!/Step into the World of Magic|What People are Saying|Posts From My Blog/.test(text)) return
-      window.requestAnimationFrame(run)
-    })
+    let recoveryScheduled = false
+    let hydrationWaitTimer = null
+    const applyAfterHydration = () => {
+      const heading = document.querySelector('.framer-Xug43 h1')
+      if (!heading) return
+      const isTemplateHeading = /^Step into the World of Magic/.test((heading.textContent || '').trim())
+      if (document.documentElement.dataset.jgRebranded === 'true' && !isTemplateHeading) return
+      const main = document.querySelector('.framer-Xug43')
+      const framerNodes = main ? [main, ...main.querySelectorAll('*')].filter((element) => String(element.className).includes('framer-')) : []
+      const isHydrated = framerNodes.length > 0 && framerNodes.every((element) => Object.keys(element).some((key) => key.startsWith('__reactFiber$')))
+      if (!isHydrated) {
+        if (hydrationWaitTimer === null) {
+          hydrationWaitTimer = window.setTimeout(() => {
+            hydrationWaitTimer = null
+            applyAfterHydration()
+          }, 100)
+        }
+        return
+      }
+      if (recoveryScheduled) return
+      recoveryScheduled = true
+      window.requestAnimationFrame(() => {
+        recoveryScheduled = false
+        run()
+      })
+    }
+    const recoveryObserver = new MutationObserver(applyAfterHydration)
     recoveryObserver.observe(document.body, { childList: true, subtree: true, characterData: true })
-    window.setTimeout(() => recoveryObserver.disconnect(), 15000)
+    applyAfterHydration()
+    window.setTimeout(() => recoveryObserver.disconnect(), 60000)
   }
 
   if (document.readyState === 'complete') window.setTimeout(start, 0)
