@@ -28,6 +28,8 @@
 
 #books .framer-pwz27x-container {
   touch-action: pan-y;
+  overscroll-behavior-x: contain;
+  overscroll-behavior-y: auto;
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
@@ -35,6 +37,21 @@
 
 #books .framer-pwz27x-container:active {
   cursor: grabbing;
+}
+
+#about .framer-qyfoki img {
+  opacity: 0 !important;
+  transition: opacity 260ms ease;
+}
+
+#about .framer-qyfoki img.jg-author-image-ready {
+  opacity: 1 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #about .framer-qyfoki img {
+    transition-duration: 0.01ms;
+  }
 }
 
 .jg-experience-link {

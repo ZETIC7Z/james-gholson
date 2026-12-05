@@ -49,9 +49,9 @@ Each folder contains one image for each published title:
 | Skully | `skully.jpg` | `skully.jpg` |
 | Tight | `tight.jpg` | `tight.jpg` |
 | The Cartwheel | `the-cartwheel.jpg` | `the-cartwheel.jpg` |
-| Interview with Ed Bland: Cheers for Hip-Hoppers | `interview-with-ed-bland.webp` | `interview-with-ed-bland.webp` |
+| Interview with Ed Bland: Cheers for Hip-Hoppers | `ed-bland-hip-hoppers-portrait.jpg` | `ed-bland-hip-hoppers-landscape.jpg` |
 
-The corresponding CMS records are in `.v0-cms/books/<slug>.md`. The `landscapeImage` field points to the desktop image; `image` points to the mobile/portrait cover and is also used on the book detail page. If a title or its image path changes, update both fields in that record. The homepage slideshow and 3D bookshelf use the same book records, so adding or removing a published title in the CMS updates those experiences as well. The header slideshow rotates every 8 seconds; its timing is in `public/jg-rebrand.js` and does not need to change when you replace an image. The Interview with Ed Bland image currently uses the same source art in both folders; the files are separate so you can replace the desktop copy with a landscape crop later.
+The corresponding CMS records are in `.v0-cms/books/<slug>.md`. The `landscapeImage` field points to the desktop image; `image` points to the mobile/portrait cover and is also used on the book detail page. If a title or its image path changes, update both fields in that record. The homepage slideshow and 3D bookshelf use the same book records, so adding or removing a published title in the CMS updates those experiences as well. The header slideshow rotates every 8 seconds; its timing is in `public/jg-rebrand.js` and does not need to change when you replace an image. The Interview with Ed Bland uses the supplied portrait artwork for mobile and the supplied landscape artwork for desktop.
 
 ### Author portrait and gallery
 

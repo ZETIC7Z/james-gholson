@@ -137,14 +137,11 @@
     scheduleNextSlide(slideInterval)
   }
 
-  const browseBySwipe = (deltaX, deltaY, duration = 180) => {
+  const browseBySwipe = (deltaX, deltaY) => {
     const horizontalSwipe = Math.abs(deltaX) >= 36 && Math.abs(deltaX) >= Math.abs(deltaY) * 1.2
     if (!horizontalSwipe) return false
-    const distance = deltaX
-    const speed = Math.abs(distance) / Math.max(duration, 1)
-    const steps = Math.max(1, Math.min(6, Math.round(speed / 1.5)))
-    const moveForward = distance < 0
-    shelfBookOffset = (shelfBookOffset + (moveForward ? steps : -steps) + publishedBooks.length) % publishedBooks.length
+    const moveForward = deltaX < 0
+    shelfBookOffset = (shelfBookOffset + (moveForward ? 1 : -1) + publishedBooks.length) % publishedBooks.length
     suppressSwipeClick = true
     window.setTimeout(() => { suppressSwipeClick = false }, 350)
     update()
@@ -202,7 +199,12 @@
     })
     window.addEventListener('pointerdown', (event) => {
       if (event.pointerType === 'touch' || !(event.target instanceof Element) || !event.target.closest('.framer-pwz27x-container')) return
-      swipeStart = { x: event.clientX, y: event.clientY, time: performance.now() }
+      swipeStart = { x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY }
+    }, true)
+    window.addEventListener('pointermove', (event) => {
+      if (!swipeStart || event.pointerType === 'touch') return
+      swipeStart.lastX = event.clientX
+      swipeStart.lastY = event.clientY
     }, true)
     window.addEventListener('pointerup', (event) => {
       if (!swipeStart) return
@@ -210,28 +212,47 @@
       const deltaX = event.clientX - start.x
       const deltaY = event.clientY - start.y
       swipeStart = null
-      browseBySwipe(deltaX, deltaY, performance.now() - start.time)
+      browseBySwipe(deltaX, deltaY)
+    }, true)
+    window.addEventListener('pointercancel', () => {
+      if (!swipeStart) return
+      const start = swipeStart
+      swipeStart = null
+      browseBySwipe(start.lastX - start.x, start.lastY - start.y)
     }, true)
     section.addEventListener('touchstart', (event) => {
-      if (!(event.target instanceof Element) || !event.target.closest('.framer-pwz27x-container')) return
+      if (!(event.target instanceof Element) || !event.target.closest('.framer-pwz27x-container') || event.touches.length !== 1) {
+        touchSwipeStart = null
+        return
+      }
       const touch = event.touches[0]
-      if (touch) touchSwipeStart = { x: touch.clientX, y: touch.clientY, time: performance.now() }
+      if (touch) touchSwipeStart = { x: touch.clientX, y: touch.clientY, identifier: touch.identifier }
     }, { passive: true, capture: true })
     section.addEventListener('touchend', (event) => {
       if (!touchSwipeStart) return
-      const touch = event.changedTouches[0]
+      const touch = [...event.changedTouches].find((item) => item.identifier === touchSwipeStart.identifier)
       const start = touchSwipeStart
       touchSwipeStart = null
-      if (touch) browseBySwipe(touch.clientX - start.x, touch.clientY - start.y, performance.now() - start.time)
+      if (touch) browseBySwipe(touch.clientX - start.x, touch.clientY - start.y)
+    }, { passive: true, capture: true })
+    section.addEventListener('touchcancel', () => {
+      touchSwipeStart = null
     }, { passive: true, capture: true })
   }
 
   const updateAuthorImages = () => {
     const portrait = main.querySelector('#about img')
-    if (portrait && author.portrait) {
-      if (portrait.getAttribute('src') !== author.portrait) portrait.setAttribute('src', author.portrait)
+    if (portrait) {
+      const portraitSource = author.portrait || '/images/author/james-gholson.jpg'
+      if (portrait.getAttribute('src') !== portraitSource) portrait.setAttribute('src', portraitSource)
       portrait.removeAttribute('srcset')
       portrait.alt = `Portrait of ${author.name}`
+      portrait.classList.remove('jg-author-image-ready')
+      const revealPortrait = () => {
+        if (portrait.complete && portrait.naturalWidth > 0) portrait.classList.add('jg-author-image-ready')
+      }
+      if (portrait.complete) revealPortrait()
+      else portrait.addEventListener('load', revealPortrait, { once: true })
     }
 
     const galleryGroups = [
