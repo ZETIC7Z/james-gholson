@@ -1,4 +1,7 @@
 const nextConfig = {
+  async rewrites() {
+    return [{ source: '/', destination: '/framer' }]
+  },
   async headers() {
     return [
       {

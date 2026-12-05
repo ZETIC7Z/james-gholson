@@ -1,0 +1,26 @@
+#main .jg-book-grid,
+#main .jg-book-grid * {
+  box-sizing: border-box;
+}
+
+#main .jg-book-card h3,
+#main .jg-contact-panel h3 {
+  text-wrap: balance;
+}
+
+#main .jg-book-description,
+#main .jg-contact-panel p {
+  text-wrap: pretty;
+}
+
+#main .jg-faq-answer[aria-hidden="true"] {
+  pointer-events: none;
+}
+
+#main .jg-book-link:focus-visible,
+#main .jg-contact-links a:focus-visible,
+#main .jg-site-footer a:focus-visible,
+#main [role="button"][tabindex="0"]:focus-visible {
+  outline: 2px solid #e5a34f;
+  outline-offset: 4px;
+}
