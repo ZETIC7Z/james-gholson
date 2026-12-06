@@ -1,38 +1,35 @@
 (function () {
-  var HERO_BUTTON_TEXTS = ['Explore the Books', 'Explore more books'];
-  var HERO_HEADING_TEXT = 'Stories shaped';
+  var HERO_TEXTS = [
+    'Stories shaped',
+    'Discover books shaped',
+    'Explore the Books',
+    'Explore more books',
+  ];
   var REVEAL_TIMEOUT_MS = 2500;
 
-  function containsAllHeroParts(node) {
-    return HERO_BUTTON_TEXTS.every(function (text) {
-      return node.textContent.indexOf(text) !== -1;
+  function deepestElementContaining(text) {
+    var match = null;
+    Array.prototype.forEach.call(document.body.querySelectorAll('*'), function (node) {
+      if (node.textContent.indexOf(text) === -1) return;
+      if (!match || match.contains(node)) match = node;
     });
+    return match;
   }
 
-  function findHeroBlock() {
-    var headings = document.querySelectorAll('h1');
-    var heading = Array.prototype.find.call(headings, function (node) {
-      return node.textContent.indexOf(HERO_HEADING_TEXT) !== -1;
-    });
-    if (!heading) return null;
+  var targets = HERO_TEXTS.map(deepestElementContaining).filter(Boolean);
+  if (targets.length === 0) return;
 
-    var block = heading;
-    while (block.parentElement && !containsAllHeroParts(block)) {
-      block = block.parentElement;
-    }
-    return block;
-  }
-
-  var hero = findHeroBlock();
-  if (!hero) return;
-
-  hero.style.visibility = 'hidden';
+  targets.forEach(function (node) {
+    node.style.visibility = 'hidden';
+  });
 
   var revealed = false;
   function reveal() {
     if (revealed) return;
     revealed = true;
-    hero.style.visibility = '';
+    targets.forEach(function (node) {
+      node.style.visibility = '';
+    });
     document.documentElement.classList.add('jg-hero-ready');
   }
 
