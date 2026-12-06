@@ -70,6 +70,8 @@ The corresponding CMS records are in `.v0-cms/books/<slug>.md`. The `landscapeIm
 
 The first gallery entry reuses the author portrait file to avoid storing a duplicate. Gallery order, captions, and alt text are in the `gallery` list in `.v0-cms/authors/james-gholson.md`.
 
+The same portrait is the share image for links posted on Facebook, Messenger, and other platforms. It is set as the `og:image` and `twitter:image` in `app/layout.tsx` and `app/framer/route.ts`. The author's About text (shown on the site) is the bio in `.v0-cms/authors/james-gholson.md`; each paragraph is shown separately.
+
 To update an image while preserving its current placement, replace the file at the same path. To add or reorder a gallery item, edit the author record and provide a meaningful `alt` value and optional caption. When changing a path, use the public URL form, for example `/images/gallery/new-photo.jpg`, and ensure the new file is placed at `public/images/gallery/new-photo.jpg`.
 
 ## CMS content and editing
@@ -137,3 +139,5 @@ The app preview runs on port **3000** in this workspace. The CMS dashboard runs 
 - Keep meaningful alternative text on author and gallery images. The image path controls the asset; the CMS `alt` field describes it for assistive technology.
 - Next.js 16 requires route `params`, `searchParams`, `headers`, and `cookies` to be awaited when used; follow the existing async route patterns.
 - Production response headers are configured once in `next.config.mjs`. Do not add duplicate copies in middleware or page metadata.
+- Share previews: most platforms display a 1200x630 image best. The current preview uses the square author portrait, so platforms may crop it. Replace it with a 1200x630 image at the same path to improve previews.
+- After a deploy that changes the title, description, or share image, refresh the link cache on Facebook's Sharing Debugger before sharing again, since platforms keep previous previews.
