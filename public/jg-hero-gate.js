@@ -33,6 +33,7 @@
     if (revealed) return;
     revealed = true;
     hero.style.visibility = '';
+    document.documentElement.classList.add('jg-hero-ready');
   }
 
   var fallbackTimer = setTimeout(reveal, REVEAL_TIMEOUT_MS);

@@ -30,12 +30,28 @@
 
   const coverFor = (index) => publishedBooks[(index + publishedBooks.length) % publishedBooks.length]
   const galleryFor = (index) => authorImages[(index + authorImages.length) % authorImages.length]
-  const heroSlides = [
-  '/images/slideshow/mobile/the-seasoned-clarinetist.jpg',
-  '/images/slideshow/mobile/feets.jpg',
-  '/images/slideshow/mobile/tight.jpg',
-  '/images/slideshow/mobile/memnoire.jpg',
-]
+  const heroSlideFiles = [
+    'demon-in-the-milky-way.jpg',
+    'ed-bland-hip-hoppers-portrait.jpg',
+    'feets.jpg',
+    'memnoire.jpg',
+    'reading-rampage.jpg',
+    'scrutineers-wake.jpg',
+    'skully.jpg',
+    'the-apostles-pouch.jpg',
+    'the-cartwheel.jpg',
+    'the-seasoned-clarinetist.jpg',
+    'tight.jpg',
+  ]
+  const shuffle = (items) => {
+    const copy = [...items]
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[copy[i], copy[j]] = [copy[j], copy[i]]
+    }
+    return copy
+  }
+  const heroSlides = shuffle(heroSlideFiles.map((file) => `/images/slideshow/mobile/${file}`))
   const heroSlideFor = (index) => heroSlides[index % heroSlides.length]
   const setCoverBackground = (element, book) => {
     if (!element || !book) return
