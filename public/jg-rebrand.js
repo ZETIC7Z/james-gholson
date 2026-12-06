@@ -30,7 +30,12 @@
 
   const coverFor = (index) => publishedBooks[(index + publishedBooks.length) % publishedBooks.length]
   const galleryFor = (index) => authorImages[(index + authorImages.length) % authorImages.length]
-  const heroSlides = ['/images/hero/hero-2.jpg', '/images/hero/hero-3.png']
+  const heroSlides = [
+  '/images/slideshow/mobile/the-seasoned-clarinetist.jpg',
+  '/images/slideshow/mobile/feets.jpg',
+  '/images/slideshow/mobile/tight.jpg',
+  '/images/slideshow/mobile/memnoire.jpg',
+]
   const heroSlideFor = (index) => heroSlides[index % heroSlides.length]
   const setCoverBackground = (element, book) => {
     if (!element || !book) return
