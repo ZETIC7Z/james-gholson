@@ -16,20 +16,30 @@
     return match;
   }
 
-  var targets = HERO_TEXTS.map(deepestElementContaining).filter(Boolean);
-  if (targets.length === 0) return;
+  function heroTargets() {
+    return HERO_TEXTS.map(deepestElementContaining).filter(Boolean);
+  }
 
-  targets.forEach(function (node) {
-    node.style.visibility = 'hidden';
-  });
+  function setVisibility(value) {
+    heroTargets().forEach(function (node) {
+      node.style.visibility = value;
+    });
+  }
+
+  if (!document.body) return;
+  setVisibility('hidden');
 
   var revealed = false;
+  var observer = new MutationObserver(function () {
+    if (!revealed) setVisibility('hidden');
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+
   function reveal() {
     if (revealed) return;
     revealed = true;
-    targets.forEach(function (node) {
-      node.style.visibility = '';
-    });
+    observer.disconnect();
+    setVisibility('');
     document.documentElement.classList.add('jg-hero-ready');
   }
 
