@@ -14,8 +14,16 @@ export const metadata: Metadata = {
     title: 'James Gholson, Jr. — Author, Musician & Educator',
     description: 'Stories shaped by history and sound. Explore the books and life of James Gholson, DMA.',
     type: 'website',
+    url: 'https://james-gholson.vercel.app',
+    siteName: 'James Gholson, Jr.',
+    images: [{ url: '/images/author/james-gholson.jpg', alt: 'James Gholson Jr., author and retired clarinetist' }],
   },
-  twitter: { card: 'summary_large_image', title: 'James Gholson, Jr. — Author, Musician & Educator', description: 'Stories shaped by history and sound.' },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'James Gholson, Jr. — Author, Musician & Educator',
+    description: 'Stories shaped by history and sound.',
+    images: ['/images/author/james-gholson.jpg'],
+  },
 
   generator: 'v0.app',
   icons: {

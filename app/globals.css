@@ -121,6 +121,8 @@ button { color: inherit; font: inherit; }
 .about-monogram i { position: absolute; right: 24px; bottom: 20px; font: normal 9px var(--font-geist-mono), monospace; letter-spacing: .16em; }
 .about-copy h2 { font-size: clamp(42px, 5vw, 64px); }
 .about-bio { max-width: 590px; margin: 23px 0 0; color: #686c68; font-size: 14px; line-height: 1.8; }
+.about-bio p { margin: 0; }
+.about-bio p + p { margin-top: 16px; }
 .credentials { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 34px; padding: 22px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
 .credentials div { display: flex; flex-direction: column; gap: 5px; }
 .credentials strong { font-family: var(--font-geist-mono), monospace; font-size: 14px; font-weight: 500; color: #31546b; }

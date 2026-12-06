@@ -75,7 +75,7 @@ export async function GET(request: Request) {
     .replace(/<meta\s+name="twitter:title"[^>]*>/i, `<meta name="twitter:title" content="${escapeAttribute(title)}">`)
     .replace(/<meta\s+name="twitter:description"[^>]*>/i, `<meta name="twitter:description" content="${escapeAttribute(description)}">`)
     .replace(/<link\s+rel="canonical"[^>]*>/i, `<link rel="canonical" href="${escapeAttribute(origin)}">`)
-    .replace(/<\/head>/i, `<meta property="og:site_name" content="${escapeAttribute(author.name)}"><meta property="og:image" content="${escapeAttribute(shareImage)}"><meta name="twitter:image" content="${escapeAttribute(shareImage)}"></head>`)
+    .replace(/<\/head>/i, `<meta property="og:site_name" content="${escapeAttribute(author.name)}"><meta property="og:image" content="${escapeAttribute(shareImage)}"><meta property="og:image:width" content="2048"><meta property="og:image:height" content="2048"><meta property="og:image:alt" content="${escapeAttribute(`${author.name}, author and retired clarinetist`)}"><meta name="twitter:image" content="${escapeAttribute(shareImage)}"></head>`)
     .replace(/<script>try\{if\(localStorage\.getItem\("__framer_force_showing_editorbar_since"\)\)[\s\S]*?<\/script>/i, '')
     .replace(/<script\b(?=[^>]*\bsrc=["'][^"']*(?:script-[^/"']+|editorbar|EditButton|bootstrap|\/edit\/init)[^"']*["'])[^>]*>[\s\S]*?<\/script>/gi, '')
     .replace(/<link\b(?=[^>]*href=["'][^"']*(?:editorbar|canvas-sandbox|default-favicon|default-touch-icon)[^"']*["'])[^>]*>/gi, '')

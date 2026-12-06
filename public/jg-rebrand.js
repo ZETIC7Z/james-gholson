@@ -551,12 +551,25 @@
       })
     })
 
-    const bio = typeof author.bio === 'string'
-      ? author.bio.replace(/\*([^*]+)\*/g, '$1').replace(/\s+/g, ' ').trim()
-      : ''
+    const bioParagraphs = typeof author.bio === 'string'
+      ? author.bio
+        .replace(/\*([^*]+)\*/g, '$1')
+        .split(/\n\s*\n/)
+        .map((paragraph) => paragraph.replace(/\s+/g, ' ').trim())
+        .filter(Boolean)
+      : []
     const aboutParagraphs = [...(main.querySelector('#about')?.querySelectorAll('p') || [])]
-    if (bio && aboutParagraphs[0] && aboutParagraphs[0].textContent?.trim() !== bio) aboutParagraphs[0].textContent = bio
     aboutParagraphs.slice(1).forEach((paragraph) => paragraph.remove())
+    const [firstAboutParagraph] = aboutParagraphs
+    if (bioParagraphs.length && firstAboutParagraph) {
+      firstAboutParagraph.textContent = bioParagraphs[0]
+      bioParagraphs.slice(1).reduce((anchor, text) => {
+        const paragraph = firstAboutParagraph.cloneNode(false)
+        paragraph.textContent = text
+        anchor.after(paragraph)
+        return paragraph
+      }, firstAboutParagraph)
+    }
 
     const fieldLabels = new Map([
       ['Alex', 'First name'],

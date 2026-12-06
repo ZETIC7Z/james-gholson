@@ -310,7 +310,11 @@ export function AuthorExperience({ author, books }: { author: Author; books: Boo
         <div className="about-copy">
           <p className="eyebrow">A LIFE IN MUSIC &amp; WORDS</p>
           <h2>Meet James<br /><em>Gholson, Jr.</em></h2>
-          <p className="about-bio">{author.bio?.split('\n\n')[0] || 'A musician, educator, and writer whose work bridges the performing arts and American history.'}</p>
+          <div className="about-bio">
+            {(author.bio ? author.bio.split(/\n\s*\n/).filter(Boolean) : ['A musician, educator, and writer whose work bridges the performing arts and American history.']).map((paragraph, index) => (
+              <p key={index}>{paragraph.trim()}</p>
+            ))}
+          </div>
           <div className="credentials">
             <div><strong>{author.credentials || 'DMA'}</strong><span>Doctor of Musical Arts</span></div>
             <div><strong>{author.location || 'Memphis, Tennessee'}</strong><span>Based in Tennessee</span></div>
