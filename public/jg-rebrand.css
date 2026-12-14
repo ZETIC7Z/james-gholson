@@ -223,8 +223,10 @@
 }
 
 #main img[data-jg-author-image] {
-  object-fit: contain !important;
-  object-position: center;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center top !important;
 }
 
 body.jg-detail-open {
@@ -372,3 +374,146 @@ body.jg-detail-open {
     font-size: 16px;
   }
 }
+
+/* Hero anti-FOUT gate + Framer-matched entrance motion (desktop & mobile) */
+html:not(.jg-hero-ready) [data-framer-appear-id="ug28zb"],
+html:not(.jg-hero-ready) [data-framer-appear-id="b1s56g"],
+html:not(.jg-hero-ready) [data-framer-appear-id="fhd7xn"] {
+  opacity: 0 !important;
+  transform: translate3d(0, 22px, 0) !important;
+  visibility: hidden !important;
+}
+
+html.jg-hero-ready [data-framer-appear-id="ug28zb"],
+html.jg-hero-ready [data-framer-appear-id="b1s56g"],
+html.jg-hero-ready [data-framer-appear-id="fhd7xn"] {
+  opacity: 1 !important;
+  transform: translate3d(0, 0, 0) !important;
+  visibility: visible !important;
+  transition: opacity 760ms cubic-bezier(0.22, 1, 0.36, 1), transform 760ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+  will-change: opacity, transform;
+}
+
+html.jg-hero-ready [data-framer-appear-id="b1s56g"] {
+  transition-delay: 110ms !important;
+}
+
+html.jg-hero-ready [data-framer-appear-id="fhd7xn"] {
+  transition-delay: 220ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.jg-hero-ready [data-framer-appear-id="ug28zb"],
+  html.jg-hero-ready [data-framer-appear-id="b1s56g"],
+  html.jg-hero-ready [data-framer-appear-id="fhd7xn"] {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+
+/* Lower-docked hero copy + dark bottom scrim for crisp readability over text-free slides */
+#main .framer-eqqt {
+  background: linear-gradient(
+    to top,
+    rgba(14, 11, 10, 0.92) 0%,
+    rgba(14, 11, 10, 0.62) 38%,
+    rgba(14, 11, 10, 0.14) 72%,
+    rgba(14, 11, 10, 0) 100%
+  ) !important;
+}
+
+#main .framer-eqqt .framer-1mga2z0 {
+  justify-content: flex-end !important;
+  padding-bottom: clamp(28px, 5vh, 52px) !important;
+}
+
+#main .framer-eqqt .framer-et1ph7 {
+  flex: 1 1 auto !important;
+}
+
+#main .framer-eqqt .framer-a2s2cb {
+  transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1), transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#main .framer-eqqt .framer-a2s2cb.jg-hero-copy-switching {
+  opacity: 0 !important;
+  transform: translate3d(0, 8px, 0) !important;
+}
+
+#main [data-framer-appear-id="ug28zb"] h1 {
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
+}
+
+#main [data-framer-appear-id="b1s56g"] p {
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7);
+}
+
+/* About bio natural height (prevents Explore more books / divider overlap) + About/Gallery reveal motion */
+#about .framer-1z0vptb,
+#about .framer-u782o4 {
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+
+.jg-reveal {
+  opacity: 0;
+  transform: translate3d(0, 32px, 0);
+  transition: opacity 720ms cubic-bezier(0.22, 1, 0.36, 1), transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+#about .framer-qyfoki.jg-reveal {
+  transform: translate3d(0, 70px, 0);
+  transition-duration: 820ms;
+}
+
+.jg-reveal.jg-reveal-in {
+  opacity: 1 !important;
+  transform: translate3d(0, 0, 0) !important;
+}
+
+#about .jg-word {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+  transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1), transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--jg-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+#about .jg-about-in .jg-word,
+#about.jg-about-in .jg-word {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jg-reveal,
+  #about .jg-word {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Match footer email & copyright color/font to About / Blog / Book shelf links */
+footer a[href^="mailto:"],
+footer .jg-copyright,
+footer [data-jg-copyright] {
+  color: var(--token-8aa7ce2b-0fe7-463b-bca5-d30d70e64052, rgba(246, 249, 247, 0.65)) !important;
+  font-family: "Instrument Sans", "Instrument Sans Placeholder", sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  line-height: 1.2em !important;
+  text-decoration: none !important;
+}
+
+footer a[href^="mailto:"]:hover {
+  color: rgba(246, 249, 247, 0.95) !important;
+}
+
+
+
+
+

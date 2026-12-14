@@ -1,0 +1,31 @@
+/* Desktop intro splash (ported from Colin Browning) */
+html.intro-splash-active body { background: #000 !important; }
+.intro-splash-overlay {
+  position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh;
+  z-index: 2147483000; margin: 0; padding: 0; background: #000; overflow: hidden;
+  cursor: pointer; opacity: 1; will-change: opacity;
+  -webkit-user-select: none; user-select: none;
+}
+.intro-splash-overlay.is-fading-click { transition: opacity 3000ms cubic-bezier(0.22, 1, 0.36, 1); opacity: 0; pointer-events: none; }
+.intro-splash-overlay.is-fading-end { transition: opacity 900ms cubic-bezier(0.22, 1, 0.36, 1); opacity: 0; pointer-events: none; }
+.intro-splash-video {
+  display: block; width: 100%; height: 100%; object-fit: cover; object-position: center center;
+  background: #000; pointer-events: none;
+}
+html:not(.intro-splash-active) .intro-splash-overlay { display: none !important; pointer-events: none !important; }
+@media (max-width: 1023px) { .intro-splash-overlay { display: none !important; pointer-events: none !important; } }
+@media (min-width: 1024px) {
+  html.intro-splash-lock, html.intro-splash-lock body {
+    overflow: hidden !important; height: 100vh !important;
+    scrollbar-width: none !important; -ms-overflow-style: none !important;
+  }
+  html.intro-splash-lock::-webkit-scrollbar, html.intro-splash-lock body::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+  html.intro-splash-active:not(.intro-splash-ready)::after {
+    content: ''; position: fixed; inset: 0; background: #000; z-index: 2147482999;
+  }
+}
+
+/* Copy / save protection */
+img, picture, video, svg { -webkit-user-drag: none; user-drag: none; -webkit-touch-callout: none; }
+body { -webkit-user-select: none; -moz-user-select: none; user-select: none; }
+input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; -moz-user-select: text; user-select: text; }

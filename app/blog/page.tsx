@@ -5,7 +5,7 @@ import { CurrentYear } from '@/components/current-year'
 import { FramerSiteHeader } from '@/components/framer-site-header'
 
 export const metadata: Metadata = {
-  title: 'Stories from the Library — James Gholson Jr.',
+  title: 'Stories from the Library',
   description: 'Notes on the books, history, music, and ideas behind the writing of James Gholson Jr.',
 }
 

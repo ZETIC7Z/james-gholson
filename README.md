@@ -141,3 +141,59 @@ The app preview runs on port **3000** in this workspace. The CMS dashboard runs 
 - Production response headers are configured once in `next.config.mjs`. Do not add duplicate copies in middleware or page metadata.
 - Share previews: most platforms display a 1200x630 image best. The current preview uses the square author portrait, so platforms may crop it. Replace it with a 1200x630 image at the same path to improve previews.
 - After a deploy that changes the title, description, or share image, refresh the link cache on Facebook's Sharing Debugger before sharing again, since platforms keep previous previews.
+
+---
+
+## 📁 Project Structure
+
+```text
+james-gholson/
+├── app/
+│   ├── layout.tsx                # Root metadata, Schema.org JSON-LD, pre-paint guard & splash
+│   ├── framer/route.ts           # Main Framer landing route + SEO, favicons, splash & CMS injection
+│   ├── books/page.tsx            # CMS-backed books index
+│   ├── [slug]/page.tsx           # Dynamic book detail pages
+│   ├── blog/                     # Blog index & article pages
+│   ├── experience/page.tsx       # 3D bookshelf experience
+│   ├── robots.ts                 # Dynamic robots.txt
+│   └── sitemap.ts                # Dynamic XML sitemap
+├── components/
+│   └── site-protection.tsx       # Copy, drag, right-click & inspect protection
+├── public/
+│   ├── intro-splash.mp4          # Desktop HD intro splash video (1280x720)
+│   ├── jg-intro-splash.js/.css   # Desktop-only splash controller, 3s click fade & 30m session expiry
+│   ├── jg-hero-gate.js           # Anti-FOUT hero gate & staggered Framer entrance motion
+│   ├── jg-protect.js             # Copy/save protection for Framer landing page
+│   ├── jg-rebrand.js/.css        # Dynamic hero/book/gallery/contact/footer rebrand & animations
+│   ├── og-image.jpg              # Social share banner (1024x576)
+│   ├── favicon.ico               # Multi-size JG monogram favicon
+│   └── images/slideshow/         # Text-free desktop (16:9) & mobile (3:4) hero artwork
+├── .v0-cms/                      # Author, book, review & blog Markdown CMS records
+├── .agent/memory/PROJECT_STATE.md
+├── LICENSE                       # MIT License
+├── next.config.mjs               # Security & immutable media caching headers
+└── package.json
+```
+
+---
+
+## 👨‍💻 Developer & Attribution
+
+```text
+SITE DEVELOPED BY: Sam Pangilinan · © 2026
+```
+
+- **Portfolio**: [https://www.zeticuz.xyz/](https://www.zeticuz.xyz/)
+- **GitHub**: [@ZETIC7Z](https://github.com/ZETIC7Z)
+
+---
+
+## ⭐ Star History
+
+<a href="https://star-history.com/#ZETIC7Z/james-gholson&Date">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=ZETIC7Z/james-gholson&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=ZETIC7Z/james-gholson&type=Date" />
+   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=ZETIC7Z/james-gholson&type=Date" />
+ </picture>
+</a>

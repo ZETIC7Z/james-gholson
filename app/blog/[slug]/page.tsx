@@ -26,10 +26,10 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
   if (!entry || entry.data.status !== 'published') return { title: 'Story not found' }
 
   return {
-    title: `${entry.data.title} — James Gholson Jr.`,
+    title: entry.data.title,
     description: entry.data.description,
     openGraph: {
-      title: `${entry.data.title} — James Gholson Jr.`,
+      title: `${entry.data.title} | James Gholson Jr.`,
       description: entry.data.description,
       images: entry.data.image ? [entry.data.image] : [],
       type: 'article',

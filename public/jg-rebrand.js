@@ -10,10 +10,10 @@
   const publishedBooks = books
     .filter((book) => book.image && book.status === 'published')
     .sort((a, b) => a.sortOrder - b.sortOrder)
-  const authorImageSources = [
-    ...(author.portrait ? [{ image: author.portrait, alt: `Portrait of ${author.name}` }] : []),
-    ...(author.gallery || []).filter((item) => item.image),
-  ]
+  const galleryEntries = (author.gallery || []).filter((item) => item.image)
+  const authorImageSources = galleryEntries.length
+    ? galleryEntries
+    : [...(author.portrait ? [{ image: author.portrait, alt: `Portrait of ${author.name}` }] : [])]
   const authorImages = authorImageSources.filter((item, index, items) =>
     items.findIndex((candidate) => candidate.image === item.image) === index,
   )
@@ -30,19 +30,6 @@
 
   const coverFor = (index) => publishedBooks[(index + publishedBooks.length) % publishedBooks.length]
   const galleryFor = (index) => authorImages[(index + authorImages.length) % authorImages.length]
-  const heroSlideFiles = [
-    'demon-in-the-milky-way.jpg',
-    'ed-bland-hip-hoppers-portrait.jpg',
-    'feets.jpg',
-    'memnoire.jpg',
-    'reading-rampage.jpg',
-    'scrutineers-wake.jpg',
-    'skully.jpg',
-    'the-apostles-pouch.jpg',
-    'the-cartwheel.jpg',
-    'the-seasoned-clarinetist.jpg',
-    'tight.jpg',
-  ]
   const shuffle = (items) => {
     const copy = [...items]
     for (let i = copy.length - 1; i > 0; i--) {
@@ -51,8 +38,67 @@
     }
     return copy
   }
-  const heroSlides = shuffle(heroSlideFiles.map((file) => `/images/slideshow/mobile/${file}`))
-  const heroSlideFor = (index) => heroSlides[index % heroSlides.length]
+  const heroSlidePairs = shuffle([
+    { slug: 'demon-in-the-milky-way', desktop: 'demon-in-the-milky-way.jpg', mobile: 'demon-in-the-milky-way.jpg' },
+    { slug: 'interview-with-ed-bland', desktop: 'ed-bland-hip-hoppers-landscape.jpg', mobile: 'ed-bland-hip-hoppers-portrait.jpg' },
+    { slug: 'feets', desktop: 'feets.jpg', mobile: 'feets.jpg' },
+    { slug: 'memnoire', desktop: 'memnoire.jpg', mobile: 'memnoire.jpg' },
+    { slug: 'reading-rampage', desktop: 'reading-rampage.jpg', mobile: 'reading-rampage.jpg' },
+    { slug: 'scrutineers-wake', desktop: 'scrutineers-wake.jpg', mobile: 'scrutineers-wake.jpg' },
+    { slug: 'skully', desktop: 'skully.jpg', mobile: 'skully.jpg' },
+    { slug: 'the-apostles-pouch', desktop: 'the-apostles-pouch.jpg', mobile: 'the-apostles-pouch.jpg' },
+    { slug: 'the-cartwheel', desktop: 'the-cartwheel.jpg', mobile: 'the-cartwheel.jpg' },
+    { slug: 'the-seasoned-clarinetist', desktop: 'the-seasoned-clarinetist.jpg', mobile: 'the-seasoned-clarinetist.jpg' },
+    { slug: 'tight', desktop: 'tight.jpg', mobile: 'tight.jpg' },
+  ])
+  const heroPairFor = (index) => heroSlidePairs[(index + heroSlidePairs.length) % heroSlidePairs.length]
+  const heroSlideFor = (index) => {
+    const pair = heroPairFor(index)
+    const isMobile = window.matchMedia('(max-width: 767px)').matches
+    return isMobile ? `/images/slideshow/mobile/${pair.mobile}` : `/images/slideshow/desktop/${pair.desktop}`
+  }
+  const heroBookFor = (index) => {
+    const pair = heroPairFor(index)
+    return publishedBooks.find((book) => book.slug === pair.slug) || coverFor(index)
+  }
+  const shortHeroDesc = (book) => {
+    const raw = (book?.subtitle || book?.description || '').replace(/\s+/g, ' ').trim()
+    if (raw.length <= 125) return raw
+    return `${raw.slice(0, 122).replace(/\s+\S*$/, '')}...`
+  }
+  const formatHeroTitle = (title) => {
+    const words = (title || '').trim().split(/\s+/)
+    if (words.length <= 1) return `<span style="color:rgb(231, 169, 95)" class="framer-text">${words[0] || ''}</span>`
+    const lead = words.slice(0, -1).join(' ').replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    const tail = words[words.length - 1].replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    return `<span style="color:rgb(243, 232, 217)" class="framer-text">${lead}</span> <span style="color:rgb(231, 169, 95)" class="framer-text">${tail}</span>`
+  }
+  const updateHeroCopyForSlide = (index, animate) => {
+    const book = heroBookFor(index)
+    if (!book) return
+    const apply = () => {
+      main.querySelectorAll('[data-framer-appear-id="ug28zb"] h1').forEach((h1) => {
+        if (h1.dataset.jgHeroSlug !== book.slug) {
+          h1.innerHTML = formatHeroTitle(book.title)
+          h1.dataset.jgHeroSlug = book.slug
+        }
+      })
+      const desc = shortHeroDesc(book)
+      main.querySelectorAll('[data-framer-appear-id="b1s56g"] p').forEach((p) => {
+        if (p.textContent !== desc) p.textContent = desc
+      })
+    }
+    const box = main.querySelector('.framer-a2s2cb')
+    if (animate && box) {
+      box.classList.add('jg-hero-copy-switching')
+      window.setTimeout(() => {
+        apply()
+        box.classList.remove('jg-hero-copy-switching')
+      }, 180)
+    } else {
+      apply()
+    }
+  }
   const setCoverBackground = (element, book) => {
     if (!element || !book) return
     const image = book.image
@@ -74,7 +120,7 @@
     const image = switcher?.querySelector('img')
     if (!switcher || !image) return
 
-    const book = coverFor(headerBookIndex)
+    const book = heroBookFor(headerBookIndex)
     const slideshowImage = heroSlideFor(headerBookIndex)
     const slideshowBackground = `url("${slideshowImage.replace(/"/g, '%22')}")`
     switcher.classList.add('jg-controlled-switcher')
@@ -93,6 +139,7 @@
     image.decoding = 'async'
     image.dataset.jgBookCover = book.slug
     image.dataset.jgAppliedSrc = slideshowImage
+    updateHeroCopyForSlide(headerBookIndex, false)
 
     if (headerSlideshowStarted) return
     headerSlideshowStarted = true
@@ -112,10 +159,11 @@
         if ((activeImage.getAttribute('src') || '') !== src) activeImage.setAttribute('src', src)
       }
       activeSwitcher.classList.remove('jg-slide-dark')
+      updateHeroCopyForSlide(nextSlide.index, true)
       return true
     }
     const preloadBook = (index) => {
-      const book = coverFor(index)
+      const book = heroBookFor(index)
       const src = heroSlideFor(index)
       const preload = new Image()
       preload.decoding = 'async'
@@ -295,12 +343,12 @@
         if (image.getAttribute('src') !== item.image) image.setAttribute('src', item.image)
         image.removeAttribute('srcset')
         image.alt = item.alt || `James Gholson, author and clarinetist`
-        image.loading = 'lazy'
+        image.loading = 'eager'
         image.decoding = 'async'
-        image.style.width = '250px'
-        image.style.height = '333.333px'
-        image.style.objectFit = 'contain'
-        image.style.objectPosition = 'center'
+        image.style.width = '100%'
+        image.style.height = '100%'
+        image.style.objectFit = 'cover'
+        image.style.objectPosition = 'center top'
         image.dataset.jgAuthorImage = 'true'
       })
       const backgrounds = [...group.querySelectorAll('[style]')].filter((element) =>
@@ -558,17 +606,33 @@
         .map((paragraph) => paragraph.replace(/\s+/g, ' ').trim())
         .filter(Boolean)
       : []
-    const aboutParagraphs = [...(main.querySelector('#about')?.querySelectorAll('p') || [])]
-    aboutParagraphs.slice(1).forEach((paragraph) => paragraph.remove())
-    const [firstAboutParagraph] = aboutParagraphs
-    if (bioParagraphs.length && firstAboutParagraph) {
-      firstAboutParagraph.textContent = bioParagraphs[0]
-      bioParagraphs.slice(1).reduce((anchor, text) => {
-        const paragraph = firstAboutParagraph.cloneNode(false)
-        paragraph.textContent = text
-        anchor.after(paragraph)
-        return paragraph
-      }, firstAboutParagraph)
+    const aboutEl = main.querySelector('#about')
+    const aboutParagraphs = [...(aboutEl?.querySelectorAll('p') || [])]
+    if (aboutEl && bioParagraphs.length && aboutParagraphs.length !== bioParagraphs.length) {
+      aboutParagraphs.slice(1).forEach((paragraph) => paragraph.remove())
+      const [firstAboutParagraph] = aboutParagraphs
+      if (firstAboutParagraph) {
+        let wordCounter = 0
+        const fillAnimatedParagraph = (p, text) => {
+          p.dataset.jgBioAnimated = '1'
+          p.innerHTML = text
+            .split(/\s+/)
+            .map((word) => {
+              const safe = word.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+              const delay = Math.min(wordCounter * 12, 900)
+              wordCounter += 1
+              return `<span class="jg-word" style="--jg-delay:${delay}ms">${safe}</span>`
+            })
+            .join(' ')
+        }
+        fillAnimatedParagraph(firstAboutParagraph, bioParagraphs[0])
+        bioParagraphs.slice(1).reduce((anchor, text) => {
+          const paragraph = firstAboutParagraph.cloneNode(false)
+          fillAnimatedParagraph(paragraph, text)
+          anchor.after(paragraph)
+          return paragraph
+        }, firstAboutParagraph)
+      }
     }
 
     const fieldLabels = new Map([
@@ -585,13 +649,18 @@
     })
 
     const footer = document.querySelector('footer')
-    const verifiedEmail = author.email ? `mailto:${author.email}`.toLowerCase() : ''
+    const authorEmail = author.email || 'noslohg@duck.com'
     footer?.querySelectorAll('a').forEach((link) => {
       const href = (link.getAttribute('href') || '').toLowerCase()
       const labelContent = link.cloneNode(true)
       labelContent.querySelectorAll('style, script').forEach((node) => node.remove())
       const label = (labelContent.textContent || '').replace(/\u00a0/g, ' ').replace(/\s+/g, '').toLowerCase()
-      if ((href.startsWith('mailto:') && href !== verifiedEmail) || href.startsWith('tel:')) link.remove()
+      if (href.startsWith('mailto:')) {
+        link.href = `mailto:${authorEmail}`
+        link.setAttribute('aria-label', `Email ${authorEmail}`)
+        if (!label.includes(authorEmail.toLowerCase())) link.textContent = authorEmail
+      }
+      if (href.startsWith('tel:')) link.remove()
       if (label === 'about') link.href = '/#about'
       if (label === 'blog') link.href = '/blog'
       if (label === 'bookshelf' || label === 'books') link.href = '/books'
@@ -677,4 +746,74 @@
   window.__JG_REBRAND_OBSERVER = observer
   observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'srcset'] })
   applyAfterHydration()
+
+  if (!window.__JG_SCROLL_REVEAL__) {
+    window.__JG_SCROLL_REVEAL__ = true
+    const observeAll = () => {
+      const aboutSec = main.querySelector('#about')
+      const aboutPortrait = main.querySelector('#about .framer-qyfoki')
+      const aboutHeading = main.querySelector('#about h2')
+      const aboutBio = main.querySelector('#about .framer-1z0vptb') || main.querySelector('#about .framer-u782o4')
+      const targets = [aboutPortrait, aboutHeading, aboutBio, aboutSec].filter(Boolean)
+      if (!targets.length) return
+      targets.forEach((el) => {
+        if (!el.classList.contains('jg-reveal-bound')) el.classList.add('jg-reveal', 'jg-reveal-bound')
+        const rect = el.getBoundingClientRect()
+        if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
+          el.classList.add('jg-reveal-in', 'jg-about-in')
+        }
+      })
+    }
+    window.setTimeout(observeAll, 350)
+    window.addEventListener('scroll', observeAll, { passive: true })
+  }
+
+  if (!window.__JG_CONTACT_MAILTO__) {
+    window.__JG_CONTACT_MAILTO__ = true
+    const buildMailto = (card) => {
+      const val = (name) => {
+        const el = card.querySelector(`[name="${name}"]`)
+        return el && typeof el.value === 'string' ? el.value.trim() : ''
+      }
+      const first = val('First-Name')
+      const last = val('Last-Name')
+      const fullName = `${first} ${last}`.trim() || 'Reader'
+      const email = val('Email')
+      const company = val('Company')
+      const role = val('Role')
+      const useCases = val('Use-Cases')
+      const otherUseCase = val('Other-Use-Case')
+      const bookRead = val('How-Did-You-Hear')
+      const message = val('What-Are-You-Building')
+      const recipient = (window.__JG_CONTENT__?.author?.email) || 'noslohg@duck.com'
+      const subject = `Message for James from ${fullName}`
+      const lines = [
+        `Name: ${fullName}`,
+        email ? `Email: ${email}` : '',
+        company ? `Company / Organization: ${company}` : '',
+        role ? `Role: ${role}` : '',
+        useCases ? `Books / Interests: ${useCases}` : '',
+        otherUseCase ? `Other: ${otherUseCase}` : '',
+        bookRead ? `Book Read: ${bookRead}` : '',
+        '',
+        'Message:',
+        message || '(No message entered)',
+      ].filter((line, idx, arr) => line !== '' || (idx > 0 && arr[idx - 1] !== ''))
+      return `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`
+    }
+
+    document.addEventListener('click', (event) => {
+      const target = event.target instanceof Element ? event.target : null
+      const btn = target?.closest('.glass-card .btn-main')
+      if (!btn || btn.classList.contains('locked')) return
+      const card = btn.closest('.glass-card')
+      if (!card) return
+      const msgField = card.querySelector('textarea[name="What-Are-You-Building"]')
+      const terms = card.querySelector('input[name="Terms-Accepted"]')
+      if (!msgField || !terms || !terms.checked) return
+      const mailtoUrl = buildMailto(card)
+      window.location.href = mailtoUrl
+    })
+  }
 })()
+

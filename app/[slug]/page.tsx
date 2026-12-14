@@ -7,7 +7,7 @@ import { CurrentYear } from '@/components/current-year'
 const authorFallback = {
   name: 'James Gholson Jr.',
   amazonStore: 'https://www.amazon.com/stores/James-Gholson-Jr/author/B0047W3QCG',
-  email: '',
+  email: 'noslohg@duck.com',
   website: 'https://www.unitus.org',
 }
 
@@ -46,10 +46,10 @@ export async function generateMetadata({ params }: BookPageProps): Promise<Metad
   }
 
   return {
-    title: `${entry.data.title} — James Gholson Jr.`,
+    title: entry.data.title,
     description: entry.data.description || entry.data.subtitle || `Discover ${entry.data.title} by James Gholson Jr.`,
     openGraph: {
-      title: `${entry.data.title} — James Gholson Jr.`,
+      title: `${entry.data.title} | James Gholson Jr.`,
       description: entry.data.description || entry.data.subtitle || `Discover ${entry.data.title} by James Gholson Jr.`,
       images: entry.data.image ? [entry.data.image] : [],
       type: 'book',

@@ -13,14 +13,24 @@ amazonStore: https://www.amazon.com/stores/James-Gholson-Jr/author/B0047W3QCG
 portrait: /images/author/james-gholson.jpg
 website: http://www.unitus.org
 location: Memphis, Tennessee
+email: noslohg@duck.com
 gallery:
-  - image: /images/author/james-gholson.jpg
-    alt: James Gholson in a navy jacket holding his clarinet
+  - image: /images/gallery/jg-gallery-1.jpg
+    alt: James Gholson Jr. in concert attire with clarinet
+    caption: Concert performance
+  - image: /images/gallery/jg-gallery-2.jpg
+    alt: James Gholson Jr. smiling during clarinet rehearsal
+    caption: Rehearsal session
+  - image: /images/gallery/jg-gallery-3.jpg
+    alt: James Gholson Jr. in navy jacket holding his clarinet
     caption: Author and clarinetist
-  - image: /images/gallery/james-gholson-with-clarinet.jpg
-    alt: James Gholson sharing a joyful moment with his clarinet
-    caption: A moment with the music
-  - image: /images/gallery/james-gholson-on-stage.jpg
-    alt: James Gholson in formal concert attire with his clarinet
-    caption: On stage
+  - image: /images/gallery/jg-gallery-4.jpg
+    alt: Close-up portrait of James Gholson Jr. on stage
+    caption: Stage portrait
+  - image: /images/gallery/jg-gallery-5.jpg
+    alt: James Gholson Jr. performing with clarinet
+    caption: Woodwind artistry
+  - image: /images/gallery/jg-gallery-6.jpg
+    alt: Portrait of author and retired clarinet professor James Gholson Jr.
+    caption: Memphis Symphony alumnus
 ---
