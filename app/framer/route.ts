@@ -86,8 +86,10 @@ export async function GET(request: Request) {
   const content = safeJson({ author, books, reviews, posts })
   const injectedContent = `<script>window.__JG_CONTENT__=${content}</script><script src="/jg-rebrand.js?v=60" defer></script><script src="/jg-intro-splash.js?v=1" defer></script><script src="/jg-protect.js?v=1" defer></script>`
 
+  const headSocialAndIcons = `<meta name="keywords" content="James Gholson Jr., The Seasoned Clarinetist, Scrutineer's Wake, MemNoire, Feets, Memphis Symphony, clarinetist, historical fiction"><meta name="robots" content="index, follow"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:site_name" content="${escapeAttribute(author.name)}"><meta property="og:image" content="${escapeAttribute(shareImage)}"><meta property="og:image:secure_url" content="${escapeAttribute(shareImage)}"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1024"><meta property="og:image:height" content="576"><meta property="og:image:alt" content="${escapeAttribute(shareAlt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${escapeAttribute(shareImage)}"><link rel="icon" href="/favicon.ico?v=2" sizes="any"><link rel="shortcut icon" href="/favicon.ico?v=2"><link rel="icon" type="image/png" sizes="32x32" href="/icon-32x32.png?v=2"><link rel="icon" type="image/png" sizes="16x16" href="/icon-16x16.png?v=2"><link rel="apple-touch-icon" sizes="180x180" href="/apple-icon.png?v=2">`
+
   let html = template
-    .replace(/<head([^>]*)>/i, `<head$1><base href="/"><link rel="stylesheet" href="/jg-intro-splash.css?v=1">${introPrepaintScript}<link rel="stylesheet" href="/jg-rebrand.css?v=44">${fullPageLinkGuard}`)
+    .replace(/<head([^>]*)>/i, `<head$1><base href="/">${headSocialAndIcons}<link rel="stylesheet" href="/jg-intro-splash.css?v=1">${introPrepaintScript}<link rel="stylesheet" href="/jg-rebrand.css?v=44">${fullPageLinkGuard}`)
     .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeAttribute(title)}</title>`)
     .replace(/<meta\s+name="description"[^>]*>/i, `<meta name="description" content="${escapeAttribute(description)}">`)
     .replace(/<meta\s+property="og:title"[^>]*>/i, `<meta property="og:title" content="${escapeAttribute(title)}">`)
@@ -96,17 +98,16 @@ export async function GET(request: Request) {
     .replace(/<meta\s+name="twitter:title"[^>]*>/i, `<meta name="twitter:title" content="${escapeAttribute(title)}">`)
     .replace(/<meta\s+name="twitter:description"[^>]*>/i, `<meta name="twitter:description" content="${escapeAttribute(description)}">`)
     .replace(/<link\s+rel="canonical"[^>]*>/i, `<link rel="canonical" href="${escapeAttribute(origin)}">`)
-    .replace(/<\/head>/i, `<meta name="keywords" content="James Gholson Jr., The Seasoned Clarinetist, Scrutineer's Wake, MemNoire, Feets, Memphis Symphony, clarinetist, historical fiction"><meta name="robots" content="index, follow"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:site_name" content="${escapeAttribute(author.name)}"><meta property="og:image" content="${escapeAttribute(shareImage)}"><meta property="og:image:width" content="1024"><meta property="og:image:height" content="576"><meta property="og:image:alt" content="${escapeAttribute(shareAlt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${escapeAttribute(shareImage)}"><script type="application/ld+json">${jsonLd}</script></head>`)
     .replace(/<script>try\{if\(localStorage\.getItem\("__framer_force_showing_editorbar_since"\)\)[\s\S]*?<\/script>/i, '')
     .replace(/<script\b(?=[^>]*\bsrc=["'][^"']*(?:script-[^/"']+|editorbar|EditButton|bootstrap|\/edit\/init)[^"']*["'])[^>]*>[\s\S]*?<\/script>/gi, '')
     .replace(/<link\b(?=[^>]*href=["'][^"']*(?:editorbar|canvas-sandbox|default-favicon|default-touch-icon)[^"']*["'])[^>]*>/gi, '')
-    .replace(/<link\b(?=[^>]*\brel=["'](?:icon|apple-touch-icon)["'])[^>]*>/gi, '')
+    .replace(/<link\b(?=[^>]*\brel=["'](?:icon|apple-touch-icon)["'])(?!.*\?v=2)[^>]*>/gi, '')
     .replace(/var scripts = (\[[^\]]*\]);/, (_match, list: string) => {
       const scriptPaths = JSON.parse(list) as string[]
       const runtimePaths = scriptPaths.filter((src) => !/(?:react[.]production|react-dom(?:-server-legacy[.]browser)?[.]production|react-jsx-runtime[.]production)[.]min-/.test(src))
       return `var scripts = ${JSON.stringify(runtimePaths)};`
     })
-    .replace(/<\/head>/i, '<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="/icon-16x16.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-icon.png"></head>')
+    .replace(/<\/head>/i, `<script type="application/ld+json">${jsonLd}</script></head>`)
     .replace(/<\/body>/i, `${injectedContent}</body>`)
 
   for (const [from, to] of nextRouteLinks) html = html.replaceAll(from, to)
